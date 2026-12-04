@@ -174,7 +174,7 @@ window.TRANSLATIONS = {
     'accordion.other.item4': 'Practicante de artes marciales desde los 6 años',
 
     // footer
-    'footer.copyright': '© 2025 Antonio Junquera Criado. Todos los derechos reservados.'
+    'footer.copyright': '© 2026 Antonio Junquera Criado. Todos los derechos reservados.'
   },
   en: {
     // meta
@@ -346,6 +346,6 @@ window.TRANSLATIONS = {
     'accordion.other.item4': 'Martial arts practitioner since age 6',
 
     // footer
-    'footer.copyright': '© 2025 Antonio Junquera Criado. All rights reserved.'
+    'footer.copyright': '© 2026 Antonio Junquera Criado. All rights reserved.'
   }
 };

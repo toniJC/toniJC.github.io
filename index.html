@@ -57,13 +57,13 @@
       min-width: 200px;
     }
     .site-title {
-      font-family: 'Montserrat', Arial, sans-serif;
+      font-family: 'DM Sans', Arial, sans-serif;
       font-weight: 700;
       font-size: 2.3rem;
       margin: 0;
     }
     .site-subtitle {
-      font-family: 'Montserrat', Arial, sans-serif;
+      font-family: 'DM Sans', Arial, sans-serif;
       font-weight: 400;
       font-size: 1.2rem;
       margin-top: 4px;
@@ -115,7 +115,7 @@
       border: 2px solid rgba(255,255,255,0.7);
       border-radius: 8px;
       padding: 8px 18px;
-      font-family: 'Montserrat', Arial, sans-serif;
+      font-family: 'DM Sans', Arial, sans-serif;
       font-weight: 600;
       font-size: 0.92rem;
       text-decoration: none;
@@ -198,7 +198,7 @@
       padding-top: 24px;
     }
     h1, h2, h3, h4 {
-      font-family: 'Montserrat', Arial, sans-serif;
+      font-family: 'DM Sans', Arial, sans-serif;
       margin-top: 0;
     }
     h2 {
@@ -299,7 +299,7 @@
     }
     @media (max-width: 700px) {
       .card-list { flex-direction: column; gap: 10px; }
-      .card-list-item { min-width: unset; }
+      .card-list-item { min-width: unset; flex: 0 0 auto; }
     }
 
     /* Tech tags */
@@ -356,7 +356,7 @@
     }
     .timeline-period { font-weight: bold; color: #2074e7; font-size: 1.05em; }
     .timeline-company { font-size: 0.97em; color: #1de9b6; font-weight: 600; }
-    .timeline-title { font-size: 1.05em; margin: 2px 0; font-family: 'Montserrat', Arial, sans-serif; font-weight: 600; }
+    .timeline-title { font-size: 1.05em; margin: 2px 0; font-family: 'DM Sans', Arial, sans-serif; font-weight: 600; }
     .timeline-desc { margin: 0 0 0.5em 0; font-size: 0.96em; color: #444; }
     @media (max-width: 700px) {
       .timeline { padding-left: 12px; }
@@ -419,7 +419,7 @@
       border-bottom: 3px solid transparent;
       margin-bottom: -2px;
       padding: 10px 22px;
-      font-family: 'Montserrat', Arial, sans-serif;
+      font-family: 'DM Sans', Arial, sans-serif;
       font-weight: 600;
       font-size: 0.97rem;
       color: #888;
@@ -447,7 +447,7 @@
       border: none;
       padding: 14px 20px;
       text-align: left;
-      font-family: 'Montserrat', Arial, sans-serif;
+      font-family: 'DM Sans', Arial, sans-serif;
       font-weight: 600;
       font-size: 0.95rem;
       color: #444;
@@ -738,6 +738,85 @@
         height: 160px;
         border-radius: 65px 65px 16px 16px;
       }
+    }
+
+    /* ── TYPE SCALE ──────────────────────────── */
+    /* Five steps for everything below the hero: caption, small, body, title, section. */
+    :root {
+      --fs-caption: 0.78rem;
+      --fs-small: 0.9rem;
+      --fs-body: 1rem;
+      --fs-title: 1.18rem;
+      --fs-section: 2rem;
+      --ink: #14202d;
+      --ink-soft: #4a5868;
+      --ink-muted: #5f6b78;
+      --brand-ink: #1d5ea8;
+    }
+    main { font-size: var(--fs-body); color: var(--ink); }
+    section h2 {
+      font-size: var(--fs-section);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0b2540;
+    }
+    section h2::before { font-size: var(--fs-caption); letter-spacing: 3px; margin-bottom: 4px; }
+    #sobre-mi p { font-size: var(--fs-body); line-height: 1.65; }
+    .card-list-item { font-size: var(--fs-body); }
+    .card-list-item strong { font-family: 'Bricolage Grotesque', Arial, sans-serif; font-size: var(--fs-title); }
+    .card-list-item small { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.55; }
+    .tech-section h4 { font-family: 'DM Sans', Arial, sans-serif; font-size: var(--fs-caption); color: var(--ink-muted); }
+    .tech-tag { font-size: var(--fs-small); }
+    .lang-list li { font-size: var(--fs-body); }
+    .lang-level { font-size: var(--fs-caption); }
+    .tab-btn, .accordion-btn { font-size: var(--fs-body); }
+    .copyrights { font-size: var(--fs-caption); color: var(--ink-muted); }
+
+    /* Experience: the role first, then where, then when. */
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      column-gap: 20px;
+      align-items: baseline;
+    }
+    .timeline-title {
+      grid-column: 1; grid-row: 1;
+      margin: 0;
+      font-family: 'Bricolage Grotesque', Arial, sans-serif;
+      font-size: var(--fs-title);
+      font-weight: 700;
+      color: #0b2540;
+    }
+    .timeline-period {
+      grid-column: 2; grid-row: 1;
+      font-size: var(--fs-caption);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .timeline-company {
+      grid-column: 1 / -1; grid-row: 2;
+      margin-top: 2px;
+      font-size: var(--fs-small);
+      font-weight: 700;
+      color: var(--brand-ink);
+    }
+    .timeline-desc {
+      grid-column: 1 / -1; grid-row: 3;
+      margin: 6px 0 0;
+      font-size: var(--fs-small);
+      line-height: 1.6;
+      color: var(--ink-soft);
+    }
+    .timeline-desc strong { font-weight: 500; font-size: var(--fs-caption); color: var(--ink-muted); }
+    @media (max-width: 520px) {
+      .timeline-item { display: flex; flex-direction: column; }
+      .timeline-title { order: 1; }
+      .timeline-company { order: 2; }
+      .timeline-period { order: 3; margin-top: 2px; }
+      .timeline-desc { order: 4; }
+      section h2 { font-size: 1.6rem; }
     }
 
     /* ── PRINT ───────────────────────────────── */
@@ -1200,7 +1279,7 @@
 
     </section>
 
-    <div class="copyrights" data-i18n="footer.copyright">© 2025 Antonio Junquera Criado. Todos los derechos reservados.</div>
+    <div class="copyrights" data-i18n="footer.copyright">© 2026 Antonio Junquera Criado. Todos los derechos reservados.</div>
   </main>
 
   <!-- i18n: translations dictionary MUST load before the engine -->
