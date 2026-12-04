@@ -539,6 +539,48 @@
       margin-bottom: 14px;
       font-family: 'DM Sans', sans-serif;
     }
+    .header-value {
+      margin: -18px 0 28px;
+      max-width: 34ch;
+      font-size: 1.15rem;
+      line-height: 1.5;
+      color: rgba(255,255,255,0.82);
+    }
+    .btn-contact {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      background: #1de9b6;
+      color: #04221b;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-contact:hover { background: #4ff0c8; transform: translateY(-1px); }
+    .btn-contact:focus-visible, .header-bench:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .header-bench {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 26px;
+      color: rgba(255,255,255,0.78);
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+    .header-bench:hover { color: #1de9b6; }
+    .header-bench-tag {
+      padding: 2px 8px;
+      border: 1px solid rgba(29,233,182,0.6);
+      border-radius: 999px;
+      color: #1de9b6;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
     .header-name-new {
       font-family: 'Bricolage Grotesque', Arial, sans-serif;
       font-size: clamp(3rem, 6.5vw, 5.2rem);
@@ -579,6 +621,8 @@
       .header-inner { padding: 0 18px; }
       .header-body { flex-direction: column; align-items: flex-start; padding: 28px 0 40px; }
       .header-name-new { font-size: 3rem; letter-spacing: -1.5px; margin-bottom: 28px; }
+      .header-value { margin-top: -12px; font-size: 1.02rem; }
+      .header-actions-new { flex-wrap: wrap; }
       .header-photo-new img { width: 120px; height: 120px; }
     }
 
@@ -664,6 +708,14 @@
     }
     .sticky-nav-links a:hover,
     .sticky-nav-links a.active { color: #1de9b6; }
+    @media (max-width: 520px) {
+      .header-nav-new { gap: 12px; }
+      .header-nav-new a { font-size: 0.68rem; letter-spacing: 0.8px; white-space: nowrap; }
+      .sticky-nav-inner { padding: 13px 18px; }
+      .sticky-nav-name { display: none; }
+      .sticky-nav-links { gap: 14px; }
+      .sticky-nav-links a { font-size: 0.68rem; letter-spacing: 0.8px; white-space: nowrap; }
+    }
 
     /* ── ABOUT PHOTO ─────────────────────────── */
     .about-secondary-photo {
@@ -695,7 +747,7 @@
       .tab-panel { display: block !important; }
       .accordion-panel { display: block !important; }
       .tabs, .accordion-btn, .sticky-nav,
-      .header-actions-new, .header-nav-new { display: none !important; }
+      .header-actions-new, .header-nav-new, .header-bench { display: none !important; }
       header {
         background: #fff !important;
         color: #222 !important;
@@ -735,6 +787,7 @@
           <a href="#sobre-mi" class="active" data-i18n="nav.about">Sobre mí</a>
           <a href="#ia" data-i18n="nav.ai">IA</a>
           <a href="#experiencia" data-i18n="nav.experience">Experiencia</a>
+          <a href="bench/" data-i18n="nav.bench">Benchmark</a>
         </nav>
         <div class="lang-toggle" role="group" aria-label="Language / Idioma">
           <button type="button" class="lang-btn" data-lang="es" aria-pressed="true" aria-label="Cambiar a español">
@@ -749,17 +802,22 @@
         <div class="header-left">
           <span class="header-eyebrow" data-i18n="header.eyebrow">Cloud Architect &amp; Technical Lead</span>
           <h1 class="header-name-new" data-i18n-html="header.name_html">Antonio<br>Junquera<br>Criado</h1>
+          <p class="header-value" data-i18n="header.value">Diseño arquitecturas cloud en Azure y sistemas con IA agéntica que llegan a producción.</p>
           <div class="header-actions-new">
-            <div class="social-links-new">
-              <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
-            </div>
+            <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener" class="btn-contact" data-i18n-aria="aria.contact" aria-label="Hablemos en LinkedIn (se abre en una pestaña nueva)">
+              <i class="fab fa-linkedin"></i> <span data-i18n="btn.contact">Hablemos en LinkedIn</span>
+            </a>
             <a href="CV_AJC.pdf" target="_blank" class="btn-cv" data-i18n-aria="aria.download">
               <i class="fas fa-download"></i> <span data-i18n="btn.download">Descargar CV</span>
             </a>
           </div>
+          <a class="header-bench" href="bench/"><span class="header-bench-tag" data-i18n="header.bench_tag">Nuevo</span> <span data-i18n="header.bench">Benchmark de modelos de IA locales en tareas .NET reales</span> <span aria-hidden="true">→</span></a>
         </div>
         <div class="header-photo-new">
-          <img src="images/principal.jpeg" alt="Foto profesional de Antonio Junquera">
+          <picture>
+            <source srcset="images/principal.webp" type="image/webp">
+            <img src="images/principal.jpeg" alt="Foto profesional de Antonio Junquera" width="210" height="210">
+          </picture>
         </div>
       </div>
     </div>
@@ -772,6 +830,7 @@
         <a href="#sobre-mi" data-i18n="nav.about">Sobre mí</a>
         <a href="#ia" data-i18n="nav.ai">IA</a>
         <a href="#experiencia" data-i18n="nav.experience">Experiencia</a>
+        <a href="bench/" data-i18n="nav.bench">Benchmark</a>
       </div>
     </div>
   </div>
@@ -786,7 +845,7 @@
           <p data-i18n="about.p1">Ingeniero informático con más de 10 años de experiencia en desarrollo de software y arquitectura Cloud, con un fuerte componente de liderazgo técnico. He trabajado en entornos de alta exigencia (desde aerolíneas hasta tecnología deportiva) coordinando equipos, tomando decisiones de arquitectura y siendo el nexo entre negocio y técnica.</p>
           <p data-i18n="about.p2">Mi especialización principal gira en torno al ecosistema Microsoft: .NET, Azure y la integración de sistemas complejos. Me muevo con igual comodidad en la pizarra diseñando una solución que en el código implementándola.</p>
           <p data-i18n="about.p3">He coordinado equipos de hasta 15 personas en entornos donde el error tiene coste real. Para mí, la arquitectura no es un documento: es una decisión que alguien tiene que defender en producción.</p>
-          <blockquote style="margin-top:24px; color:#1de9b6; font-style: italic; border-left: 3px solid #1de9b6; padding-left: 14px; margin-left: 0;" data-i18n="about.quote">
+          <blockquote style="margin-top:24px; color:#0a7d63; font-style: italic; border-left: 3px solid #1de9b6; padding-left: 14px; margin-left: 0;" data-i18n="about.quote">
             "Hacer la mitad de algo es esencialmente, no hacer nada" · Jeff Sutherland
           </blockquote>
         </div>
@@ -1288,7 +1347,7 @@
     window.scrollTo(0, 0);
 
     // Smooth scroll — todos los navs, sin tocar la URL
-    document.querySelectorAll('.header-nav-new a, .sticky-nav-links a').forEach(a => {
+    document.querySelectorAll('.header-nav-new a[href^="#"], .sticky-nav-links a[href^="#"]').forEach(a => {
       a.addEventListener('click', e => {
         e.preventDefault();
         const target = document.querySelector(a.getAttribute('href'));

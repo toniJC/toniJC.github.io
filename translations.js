@@ -15,18 +15,24 @@ window.TRANSLATIONS = {
     'aria.nav_main': 'Menú principal',
     'aria.nav_sticky': 'Navegación fija',
     'aria.download': 'Descargar CV',
+    'aria.contact': 'Hablemos en LinkedIn (se abre en una pestaña nueva)',
 
     // nav
     'nav.about': 'Sobre mí',
     'nav.ai': 'IA',
     'nav.experience': 'Experiencia',
+    'nav.bench': 'Benchmark',
 
     // header
     'header.eyebrow': 'Cloud Architect & Technical Lead',
     'header.name_html': 'Antonio<br>Junquera<br>Criado',
+    'header.value': 'Diseño arquitecturas cloud en Azure y sistemas con IA agéntica que llegan a producción.',
+    'header.bench_tag': 'Nuevo',
+    'header.bench': 'Benchmark de modelos de IA locales en tareas .NET reales',
 
     // buttons
     'btn.download': 'Descargar CV',
+    'btn.contact': 'Hablemos en LinkedIn',
 
     // section titles
     'section.about': 'Sobre mí',
@@ -181,18 +187,24 @@ window.TRANSLATIONS = {
     'aria.nav_main': 'Main menu',
     'aria.nav_sticky': 'Fixed navigation',
     'aria.download': 'Download CV',
+    'aria.contact': "Let's talk on LinkedIn (opens in a new tab)",
 
     // nav
     'nav.about': 'About',
     'nav.ai': 'AI',
     'nav.experience': 'Experience',
+    'nav.bench': 'Benchmark',
 
     // header
     'header.eyebrow': 'Cloud Architect & Technical Lead',
     'header.name_html': 'Antonio<br>Junquera<br>Criado',
+    'header.value': 'I design Azure cloud architectures and agentic AI systems that make it to production.',
+    'header.bench_tag': 'New',
+    'header.bench': 'Benchmark of local AI models on real .NET tasks',
 
     // buttons
     'btn.download': 'Download CV',
+    'btn.contact': "Let's talk on LinkedIn",
 
     // section titles
     'section.about': 'About me',
