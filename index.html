@@ -57,13 +57,13 @@
       min-width: 200px;
     }
     .site-title {
-      font-family: 'Montserrat', Arial, sans-serif;
+      font-family: 'DM Sans', Arial, sans-serif;
       font-weight: 700;
       font-size: 2.3rem;
       margin: 0;
     }
     .site-subtitle {
-      font-family: 'Montserrat', Arial, sans-serif;
+      font-family: 'DM Sans', Arial, sans-serif;
       font-weight: 400;
       font-size: 1.2rem;
       margin-top: 4px;
@@ -115,7 +115,7 @@
       border: 2px solid rgba(255,255,255,0.7);
       border-radius: 8px;
       padding: 8px 18px;
-      font-family: 'Montserrat', Arial, sans-serif;
+      font-family: 'DM Sans', Arial, sans-serif;
       font-weight: 600;
       font-size: 0.92rem;
       text-decoration: none;
@@ -198,7 +198,7 @@
       padding-top: 24px;
     }
     h1, h2, h3, h4 {
-      font-family: 'Montserrat', Arial, sans-serif;
+      font-family: 'DM Sans', Arial, sans-serif;
       margin-top: 0;
     }
     h2 {
@@ -299,7 +299,7 @@
     }
     @media (max-width: 700px) {
       .card-list { flex-direction: column; gap: 10px; }
-      .card-list-item { min-width: unset; }
+      .card-list-item { min-width: unset; flex: 0 0 auto; }
     }
 
     /* Tech tags */
@@ -356,7 +356,7 @@
     }
     .timeline-period { font-weight: bold; color: #2074e7; font-size: 1.05em; }
     .timeline-company { font-size: 0.97em; color: #1de9b6; font-weight: 600; }
-    .timeline-title { font-size: 1.05em; margin: 2px 0; font-family: 'Montserrat', Arial, sans-serif; font-weight: 600; }
+    .timeline-title { font-size: 1.05em; margin: 2px 0; font-family: 'DM Sans', Arial, sans-serif; font-weight: 600; }
     .timeline-desc { margin: 0 0 0.5em 0; font-size: 0.96em; color: #444; }
     @media (max-width: 700px) {
       .timeline { padding-left: 12px; }
@@ -419,7 +419,7 @@
       border-bottom: 3px solid transparent;
       margin-bottom: -2px;
       padding: 10px 22px;
-      font-family: 'Montserrat', Arial, sans-serif;
+      font-family: 'DM Sans', Arial, sans-serif;
       font-weight: 600;
       font-size: 0.97rem;
       color: #888;
@@ -447,7 +447,7 @@
       border: none;
       padding: 14px 20px;
       text-align: left;
-      font-family: 'Montserrat', Arial, sans-serif;
+      font-family: 'DM Sans', Arial, sans-serif;
       font-weight: 600;
       font-size: 0.95rem;
       color: #444;
@@ -524,7 +524,7 @@
     .header-nav-new a:hover, .header-nav-new a.active { color: #1de9b6; }
     .header-body {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
       padding: 36px 0 52px;
       gap: 32px;
@@ -538,6 +538,48 @@
       color: #1de9b6;
       margin-bottom: 14px;
       font-family: 'DM Sans', sans-serif;
+    }
+    .header-value {
+      margin: -18px 0 28px;
+      max-width: 34ch;
+      font-size: 1.15rem;
+      line-height: 1.5;
+      color: rgba(255,255,255,0.82);
+    }
+    .btn-contact {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      background: #1de9b6;
+      color: #04221b;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-contact:hover { background: #4ff0c8; transform: translateY(-1px); }
+    .btn-contact:focus-visible, .header-bench:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .header-bench {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 26px;
+      color: rgba(255,255,255,0.78);
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+    .header-bench:hover { color: #1de9b6; }
+    .header-bench-tag {
+      padding: 2px 8px;
+      border: 1px solid rgba(29,233,182,0.6);
+      border-radius: 999px;
+      color: #1de9b6;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
     }
     .header-name-new {
       font-family: 'Bricolage Grotesque', Arial, sans-serif;
@@ -562,8 +604,8 @@
     .social-links-new a:hover { color: #1de9b6; }
     .header-photo-new { flex-shrink: 0; }
     .header-photo-new img {
-      width: 210px;
-      height: 210px;
+      width: clamp(220px, 24vw, 340px);
+      height: clamp(220px, 24vw, 340px);
       border-radius: 50%;
       object-fit: cover;
       display: block;
@@ -579,7 +621,10 @@
       .header-inner { padding: 0 18px; }
       .header-body { flex-direction: column; align-items: flex-start; padding: 28px 0 40px; }
       .header-name-new { font-size: 3rem; letter-spacing: -1.5px; margin-bottom: 28px; }
-      .header-photo-new img { width: 120px; height: 120px; }
+      .header-value { margin-top: -12px; font-size: 1.02rem; }
+      .header-actions-new { flex-wrap: wrap; }
+      .header-photo-new { order: -1; margin-bottom: -8px; }
+      .header-photo-new img { width: 96px; height: 96px; box-shadow: 0 0 0 6px rgba(29,233,182,0.08), 0 12px 32px rgba(0,0,0,0.45); }
     }
 
     /* ── SECTION NUMBER INDICATORS ───────────── */
@@ -664,6 +709,14 @@
     }
     .sticky-nav-links a:hover,
     .sticky-nav-links a.active { color: #1de9b6; }
+    @media (max-width: 520px) {
+      .header-nav-new { gap: 12px; }
+      .header-nav-new a { font-size: 0.68rem; letter-spacing: 0.8px; white-space: nowrap; }
+      .sticky-nav-inner { padding: 13px 18px; }
+      .sticky-nav-name { display: none; }
+      .sticky-nav-links { gap: 14px; }
+      .sticky-nav-links a { font-size: 0.68rem; letter-spacing: 0.8px; white-space: nowrap; }
+    }
 
     /* ── ABOUT PHOTO ─────────────────────────── */
     .about-secondary-photo {
@@ -688,6 +741,85 @@
       }
     }
 
+    /* ── TYPE SCALE ──────────────────────────── */
+    /* Five steps for everything below the hero: caption, small, body, title, section. */
+    :root {
+      --fs-caption: 0.78rem;
+      --fs-small: 0.9rem;
+      --fs-body: 1rem;
+      --fs-title: 1.18rem;
+      --fs-section: 2rem;
+      --ink: #14202d;
+      --ink-soft: #4a5868;
+      --ink-muted: #5f6b78;
+      --brand-ink: #1d5ea8;
+    }
+    main { font-size: var(--fs-body); color: var(--ink); }
+    section h2 {
+      font-size: var(--fs-section);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0b2540;
+    }
+    section h2::before { font-size: var(--fs-caption); letter-spacing: 3px; margin-bottom: 4px; }
+    #sobre-mi p { font-size: var(--fs-body); line-height: 1.65; }
+    .card-list-item { font-size: var(--fs-body); }
+    .card-list-item strong { font-family: 'Bricolage Grotesque', Arial, sans-serif; font-size: var(--fs-title); }
+    .card-list-item small { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.55; }
+    .tech-section h4 { font-family: 'DM Sans', Arial, sans-serif; font-size: var(--fs-caption); color: var(--ink-muted); }
+    .tech-tag { font-size: var(--fs-small); }
+    .lang-list li { font-size: var(--fs-body); }
+    .lang-level { font-size: var(--fs-caption); }
+    .tab-btn, .accordion-btn { font-size: var(--fs-body); }
+    .copyrights { font-size: var(--fs-caption); color: var(--ink-muted); }
+
+    /* Experience: the role first, then where, then when. */
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      column-gap: 20px;
+      align-items: baseline;
+    }
+    .timeline-title {
+      grid-column: 1; grid-row: 1;
+      margin: 0;
+      font-family: 'Bricolage Grotesque', Arial, sans-serif;
+      font-size: var(--fs-title);
+      font-weight: 700;
+      color: #0b2540;
+    }
+    .timeline-period {
+      grid-column: 2; grid-row: 1;
+      font-size: var(--fs-caption);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .timeline-company {
+      grid-column: 1 / -1; grid-row: 2;
+      margin-top: 2px;
+      font-size: var(--fs-small);
+      font-weight: 700;
+      color: var(--brand-ink);
+    }
+    .timeline-desc {
+      grid-column: 1 / -1; grid-row: 3;
+      margin: 6px 0 0;
+      font-size: var(--fs-small);
+      line-height: 1.6;
+      color: var(--ink-soft);
+    }
+    .timeline-desc strong { font-weight: 500; font-size: var(--fs-caption); color: var(--ink-muted); }
+    @media (max-width: 520px) {
+      .timeline-item { display: flex; flex-direction: column; }
+      .timeline-title { order: 1; }
+      .timeline-company { order: 2; }
+      .timeline-period { order: 3; margin-top: 2px; }
+      .timeline-desc { order: 4; }
+      section h2 { font-size: 1.6rem; }
+    }
+
     /* ── PRINT ───────────────────────────────── */
     @media print {
       * { animation: none !important; transition: none !important; }
@@ -695,7 +827,7 @@
       .tab-panel { display: block !important; }
       .accordion-panel { display: block !important; }
       .tabs, .accordion-btn, .sticky-nav,
-      .header-actions-new, .header-nav-new { display: none !important; }
+      .header-actions-new, .header-nav-new, .header-bench { display: none !important; }
       header {
         background: #fff !important;
         color: #222 !important;
@@ -735,6 +867,7 @@
           <a href="#sobre-mi" class="active" data-i18n="nav.about">Sobre mí</a>
           <a href="#ia" data-i18n="nav.ai">IA</a>
           <a href="#experiencia" data-i18n="nav.experience">Experiencia</a>
+          <a href="bench/" data-i18n="nav.bench">Benchmark</a>
         </nav>
         <div class="lang-toggle" role="group" aria-label="Language / Idioma">
           <button type="button" class="lang-btn" data-lang="es" aria-pressed="true" aria-label="Cambiar a español">
@@ -749,17 +882,22 @@
         <div class="header-left">
           <span class="header-eyebrow" data-i18n="header.eyebrow">Cloud Architect &amp; Technical Lead</span>
           <h1 class="header-name-new" data-i18n-html="header.name_html">Antonio<br>Junquera<br>Criado</h1>
+          <p class="header-value" data-i18n="header.value">Diseño arquitecturas cloud en Azure y sistemas con IA agéntica que llegan a producción.</p>
           <div class="header-actions-new">
-            <div class="social-links-new">
-              <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
-            </div>
+            <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener" class="btn-contact" data-i18n-aria="aria.contact" aria-label="Hablemos en LinkedIn (se abre en una pestaña nueva)">
+              <i class="fab fa-linkedin"></i> <span data-i18n="btn.contact">Hablemos en LinkedIn</span>
+            </a>
             <a href="CV_AJC.pdf" target="_blank" class="btn-cv" data-i18n-aria="aria.download">
               <i class="fas fa-download"></i> <span data-i18n="btn.download">Descargar CV</span>
             </a>
           </div>
+          <a class="header-bench" href="bench/"><span class="header-bench-tag" data-i18n="header.bench_tag">Nuevo</span> <span data-i18n="header.bench">Benchmark de modelos de IA locales en tareas .NET reales</span> <span aria-hidden="true">→</span></a>
         </div>
         <div class="header-photo-new">
-          <img src="images/principal.jpeg" alt="Foto profesional de Antonio Junquera">
+          <picture>
+            <source srcset="images/principal.webp" type="image/webp">
+            <img src="images/principal.jpeg" alt="Foto profesional de Antonio Junquera" width="210" height="210">
+          </picture>
         </div>
       </div>
     </div>
@@ -772,6 +910,7 @@
         <a href="#sobre-mi" data-i18n="nav.about">Sobre mí</a>
         <a href="#ia" data-i18n="nav.ai">IA</a>
         <a href="#experiencia" data-i18n="nav.experience">Experiencia</a>
+        <a href="bench/" data-i18n="nav.bench">Benchmark</a>
       </div>
     </div>
   </div>
@@ -786,7 +925,7 @@
           <p data-i18n="about.p1">Ingeniero informático con más de 10 años de experiencia en desarrollo de software y arquitectura Cloud, con un fuerte componente de liderazgo técnico. He trabajado en entornos de alta exigencia (desde aerolíneas hasta tecnología deportiva) coordinando equipos, tomando decisiones de arquitectura y siendo el nexo entre negocio y técnica.</p>
           <p data-i18n="about.p2">Mi especialización principal gira en torno al ecosistema Microsoft: .NET, Azure y la integración de sistemas complejos. Me muevo con igual comodidad en la pizarra diseñando una solución que en el código implementándola.</p>
           <p data-i18n="about.p3">He coordinado equipos de hasta 15 personas en entornos donde el error tiene coste real. Para mí, la arquitectura no es un documento: es una decisión que alguien tiene que defender en producción.</p>
-          <blockquote style="margin-top:24px; color:#1de9b6; font-style: italic; border-left: 3px solid #1de9b6; padding-left: 14px; margin-left: 0;" data-i18n="about.quote">
+          <blockquote style="margin-top:24px; color:#0a7d63; font-style: italic; border-left: 3px solid #1de9b6; padding-left: 14px; margin-left: 0;" data-i18n="about.quote">
             "Hacer la mitad de algo es esencialmente, no hacer nada" · Jeff Sutherland
           </blockquote>
         </div>
@@ -1141,7 +1280,7 @@
 
     </section>
 
-    <div class="copyrights" data-i18n="footer.copyright">© 2025 Antonio Junquera Criado. Todos los derechos reservados.</div>
+    <div class="copyrights" data-i18n="footer.copyright">© 2026 Antonio Junquera Criado. Todos los derechos reservados.</div>
   </main>
 
   <!-- i18n: translations dictionary MUST load before the engine -->
@@ -1288,7 +1427,7 @@
     window.scrollTo(0, 0);
 
     // Smooth scroll — todos los navs, sin tocar la URL
-    document.querySelectorAll('.header-nav-new a, .sticky-nav-links a').forEach(a => {
+    document.querySelectorAll('.header-nav-new a[href^="#"], .sticky-nav-links a[href^="#"]').forEach(a => {
       a.addEventListener('click', e => {
         e.preventDefault();
         const target = document.querySelector(a.getAttribute('href'));
