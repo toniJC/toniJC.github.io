@@ -276,6 +276,21 @@
       border-color: #1de9b6;
     }
     .card-list-item:hover .icon { color: #1de9b6; }
+    .bench-link {
+      display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 18px 22px;
+      border-radius: 12px; text-decoration: none; color: #fff;
+      background: linear-gradient(140deg, #060f1f 0%, #0b2540 55%, #072e28 100%);
+      box-shadow: 0 8px 24px -12px rgba(11, 37, 64, 0.55);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .bench-link:hover { box-shadow: 0 12px 30px -12px rgba(11, 37, 64, 0.7); transform: translateY(-1px); }
+    .bench-link:focus-visible { outline: 2px solid #1de9b6; outline-offset: 3px; }
+    .bench-link .icon { font-size: 1.5em; color: #1de9b6; flex-shrink: 0; }
+    .bench-link-text { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .bench-link-text strong { font-family: 'Bricolage Grotesque', Arial, sans-serif; font-size: 1.1rem; }
+    .bench-link-text small { color: rgba(255, 255, 255, 0.75); line-height: 1.5; }
+    .bench-link-cta { color: #1de9b6; font-weight: 600; white-space: nowrap; }
+    @media (max-width: 640px) { .bench-link { flex-wrap: wrap; } .bench-link-cta { width: 100%; } }
     .card-list-item small {
       display: block;
       color: #555;
@@ -812,6 +827,14 @@
           </div>
         </div>
       </div>
+      <a class="bench-link" href="bench/">
+        <span class="icon"><i class="fa-solid fa-chart-column"></i></span>
+        <span class="bench-link-text">
+          <strong data-i18n="ai.bench.title">Benchmark de modelos locales</strong>
+          <small data-i18n="ai.bench.desc">Mido modelos de código locales, con Pi como agente, en tareas .NET reales y contra una solución de referencia: qué modelo usar para cada tarea, qué equipo necesita y cuánto tarda.</small>
+        </span>
+        <span class="bench-link-cta" data-i18n="ai.bench.cta">Ver el benchmark →</span>
+      </a>
     </section>
 
     <!-- CAPACIDADES -->

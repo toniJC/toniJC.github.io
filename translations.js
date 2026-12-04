@@ -52,6 +52,9 @@ window.TRANSLATIONS = {
     'ai.card3.desc': 'Hoy diseño workflows con agentes, orquesto modelos y construyo sistemas donde la IA ejecuta tareas con autonomía acotada. Es ingeniería de sistemas distribuidos, con un componente nuevo: razonamiento probabilístico.',
     'ai.card4.title': 'El humano dirige, la IA ejecuta',
     'ai.card4.desc': 'La IA es una herramienta poderosa, no un reemplazo. El criterio, la dirección y la responsabilidad siguen siendo humanos. Eso no es una limitación: es lo que hace que el sistema funcione.',
+    'ai.bench.title': 'Benchmark de modelos locales',
+    'ai.bench.desc': 'Mido modelos de código locales, con Pi como agente, en tareas .NET reales y contra una solución de referencia: qué modelo usar para cada tarea, qué equipo necesita y cuánto tarda.',
+    'ai.bench.cta': 'Ver el benchmark →',
 
     // capabilities
     'cap.cloud.title': 'Arquitectura Cloud',
@@ -215,6 +218,9 @@ window.TRANSLATIONS = {
     'ai.card3.desc': "Today I design agent workflows, orchestrate models and build systems where AI executes tasks with bounded autonomy. It's distributed-systems engineering with a new ingredient: probabilistic reasoning.",
     'ai.card4.title': 'The human directs, AI executes',
     'ai.card4.desc': "AI is a powerful tool, not a replacement. Judgment, direction and accountability remain human. That's not a limitation: it's what makes the whole system work.",
+    'ai.bench.title': 'Local model benchmark',
+    'ai.bench.desc': 'I measure local coding models, with Pi as the agent, on real .NET tasks against a reference solution: which model to use for each task, what hardware it needs and how long it takes.',
+    'ai.bench.cta': 'See the benchmark →',
 
     // capabilities
     'cap.cloud.title': 'Cloud Architecture',
