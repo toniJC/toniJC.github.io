@@ -472,6 +472,79 @@ table.compare .verdict-row td { vertical-align: top; }
   .compare-view.live td[data-unit]:not(.picked), .compare-view.live th[data-unit]:not(.picked) { display: table-cell; }
   .compare-view.live .compare-task.skipped { display: block; } .compare-skipped { display: none; }
   table.rank thead th { position: static; } .bar { opacity: 1; } }
+
+@media screen and (max-width: 640px) {
+  :is(table.verdicts, table.rank, table.hardware-fit, table.hw-summary, table.plan-misses, table.compare) {
+    display: block; width: 100%; min-width: 0; table-layout: auto; }
+  :is(table.verdicts, table.rank, table.hardware-fit, table.hw-summary, table.plan-misses, table.compare)
+    :is(thead, tbody, tr, th, td) { display: block; }
+  :is(table.verdicts, table.rank, table.hardware-fit, table.hw-summary, table.plan-misses, table.compare) [hidden] {
+    display: none !important; }
+  table.verdicts > thead, table.hw-summary > thead, table.plan-misses > thead, table.compare > thead { display: none; }
+  /* A card per row: the row's own head on top, then one labelled block per cell. */
+  table.verdicts > tbody > tr, table.hw-summary > tbody > tr, table.hardware-fit > tbody > tr,
+  table.plan-misses > tbody > tr, table.compare > tbody > tr {
+    margin: 0 0 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); overflow: hidden; }
+  table.verdicts > tbody > tr > :is(th, td), table.hw-summary > tbody > tr > :is(th, td),
+  table.plan-misses > tbody > tr > :is(th, td), table.hardware-fit > tbody > tr > :is(th, td),
+  table.compare > tbody > tr > :is(th, td) { padding: 12px 16px; border: 0; border-bottom: 1px solid var(--rule);
+    text-align: left; white-space: normal; min-width: 0; max-width: none; overflow-wrap: anywhere; }
+  table.verdicts > tbody > tr > :last-child, table.hw-summary > tbody > tr > :last-child,
+  table.plan-misses > tbody > tr > :last-child, table.hardware-fit > tbody > tr > :last-child,
+  table.compare > tbody > tr > :last-child { border-bottom: 0; }
+  table.verdicts > tbody > tr.model-start > * { border-top: 0; }
+  table.verdicts > tbody > tr > th, table.hw-summary > tbody > tr > th, table.hardware-fit > tbody > tr > th,
+  table.plan-misses > tbody > tr > th { background: var(--tint); }
+  table.verdicts > tbody > tr > td::before, table.hw-summary > tbody > tr > td::before,
+  table.plan-misses > tbody > tr > td::before { content: attr(data-label); display: block; margin-bottom: 6px;
+    font: 700 14px/1.3 var(--sans); color: var(--ink-2); }
+  table.verdicts .verdict-conclusion, table.verdicts .verdict-reason { font-size: 16px; max-width: none; }
+  table.verdicts .verdict-facts, table.verdicts .verdict-trail { font-size: 14px; }
+  /* The info tip keeps its small mark and gets a 44px button around it. */
+  .info { position: relative; width: 44px; height: 44px; margin: -14px -13px -14px -5px; border: 0; background: none;
+    vertical-align: middle; }
+  .info::before { content: ""; position: absolute; inset: 0; margin: auto; width: 20px; height: 20px;
+    border: 1.2px solid var(--brand); border-radius: 50%; background: var(--paper); }
+  .info:hover::before, .info:focus-visible::before { background: var(--brand); }
+  .info:focus-visible { outline: 2px solid var(--brand); outline-offset: -4px; border-radius: 8px; }
+  .info-glyph { position: relative; }
+  /* The ranking: one card per model, closeness first and large, the other metrics in two columns. */
+  table.rank { margin-top: 12px; font-size: 16px; }
+  table.rank > thead > tr { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+  table.rank > thead > tr > th { padding: 0; border: 0; text-align: left; white-space: normal; background: none; }
+  table.rank > thead > tr > th.pos, table.rank > thead > tr > th:nth-child(2) { display: none; }
+  .sort, .hw-sortby { min-height: 44px; margin: 0; padding: 6px 12px; border: 1px solid var(--rule-strong);
+    border-radius: 999px; background: var(--paper); font-size: 14px; line-height: 1.2; text-align: left; }
+  th[aria-sort] .sort, .hw-sortby[aria-pressed=true] { border-color: var(--brand); background: var(--brand-tint); }
+  table.rank > tbody.model-group { margin: 0 0 14px; border: 1px solid var(--rule); border-radius: 12px;
+    background: var(--paper); }
+  table.rank > tbody.model-group > tr { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px 8px 4px; }
+  table.rank > tbody.model-group > tr > * { border: 0 !important; }
+  table.rank tbody.model-group tr[data-unit] > th { grid-column: 1 / -1; padding: 0 3rem 6px 10px; white-space: normal; }
+  table.rank tbody.model-group tr[data-unit] > th a { font-size: 18px; overflow-wrap: anywhere; }
+  table.rank tbody.model-group tr[data-unit] > th .setup { margin: 0 0 0 8px; }
+  table.rank tbody.model-group > tr > td.pos { position: absolute; top: 14px; right: 14px; width: auto; padding: 0;
+    font-size: 18px; }
+  table.rank > tbody.model-group > tr > td.num { display: flex; flex-direction: column; justify-content: flex-end; padding: 8px 10px 22px;
+    text-align: left; white-space: normal; }
+  table.rank td.num::after { content: attr(data-label); order: -1; margin-bottom: 2px; font: 400 14px/1.3 var(--sans); letter-spacing: 0;
+    color: var(--ink-2); }
+  table.rank td.num::before, table.rank td.num .bar { left: 10px; right: 10px; bottom: 8px; }
+  table.rank td.num .value { font-size: 17px; font-weight: 650; }
+  table.rank > tbody.model-group > tr > td[data-key=closeness] { grid-column: 1 / -1; padding-top: 2px; }
+  table.rank td[data-key=closeness] .value { font: 800 30px/1.1 var(--display); letter-spacing: -0.01em; }
+  table.rank td[data-key=closeness]::before, table.rank td[data-key=closeness] .bar { height: 8px; border-radius: 8px; }
+  /* The comparison: the metric on top, the two models side by side, each under its own name. */
+  table.compare > tbody > tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  table.compare > tbody > tr > :is(th, th[scope]) { grid-column: 1 / -1; width: auto; padding-bottom: 4px; border: 0; font-weight: 650;
+    overflow-wrap: normal; }
+  table.compare > tbody > tr > td { padding-top: 4px; border: 0; }
+  table.compare td[data-unit]::before { content: attr(data-unit); display: block; margin-bottom: 4px;
+    font: 600 14px/1.3 var(--sans); color: var(--ink-2); }
+  .compare-view .pickers label { flex-basis: 100%; }
+  .scope-chip { min-height: 44px; }
+}
 :root, .viz-root { color-scheme: light;
   --sheet: #f9fbfd; --paper: #ffffff; --ink: #16222e; --ink-2: #4b5a69; --rule: #e1e8ef; --rule-strong: #0b2540;
   --tint: #f0f7fc; --ok: #1f7a55; --short: #9a5b00; --fail: #b3261e; --none: #5f6b78;
