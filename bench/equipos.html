@@ -374,7 +374,8 @@ table.sticky-head > thead th { position: sticky; top: var(--head-top, 0px); z-in
 .views a { position: relative; padding: 6px 10px; color: var(--ink-2); text-decoration: none; font-weight: 600;
   font-size: 14.5px; border-radius: 6px; transition: color 160ms, background-color 160ms; }
 .views a:hover { color: var(--brand-ink); background: var(--tint); }
-.views a:focus-visible, .sort:focus-visible, .scope-chip:focus-visible, .pickers select:focus-visible {
+.views a:focus-visible, .sort:focus-visible, .scope-chip:focus-visible, .pickers select:focus-visible,
+.rank-sortby select:focus-visible {
   outline: 2px solid var(--brand); outline-offset: 2px; }
 .views a[aria-current=page] { color: var(--brand-ink); }
 .views a[aria-current=page]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -2px;
@@ -385,7 +386,15 @@ table.sticky-head > thead th { position: sticky; top: var(--head-top, 0px); z-in
 .view-head p { margin: 0; color: var(--ink-2); max-width: var(--measure); }
 .verdict + .ranking .view-head { padding-top: var(--space-level); }
 .topbar + .sheet { margin-top: var(--space-section); }
-.scope-bar { display: none; flex-wrap: wrap; gap: 6px; margin: 22px 0 6px; }
+.scope-bar { display: none; flex-wrap: wrap; gap: 10px 22px; margin: 22px 0 6px; }
+.scope-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.scope-role, table.verdicts tr.roles th { font: 650 12px/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-2); }
+.scope-role { margin-right: 4px; }
+table.verdicts tr.roles > * { padding-bottom: 4px; border-bottom: 0; text-align: left; }
+/* Only the task heads stick to the window; the role row scrolls away above them. */
+table.verdicts.sticky-head > thead > tr.roles > * { position: static; }
+table.verdicts .role-start { border-left: 2px solid var(--rule-strong); }
 .setup-bar { margin-top: 10px; }
 .ranking.live .scope-bar { display: flex; }
 .ranking.live .rank-scope:not(.current) { display: none; }
@@ -417,6 +426,14 @@ table.rank tbody th a:hover { color: var(--brand-ink); text-decoration: underlin
 /* One block per model, a rule between them. */
 table.rank tbody.model-group + tbody.model-group tr:first-child > * { border-top: 2px solid var(--rule-strong); }
 table.rank tbody.model-group tr[data-unit] > th { padding-left: 22px; }
+/* Wider than its box, the ranking scrolls sideways under a fixed rank and model column, so each row keeps its name. */
+@media screen and (min-width: 641px) {
+  table.rank :is(th, td).pos { position: sticky; left: 0; z-index: 1; width: 36px; min-width: 36px;
+    box-sizing: border-box; background: var(--paper); }
+  table.rank :is(tbody th, thead th:nth-child(2)) { position: sticky; left: 36px; z-index: 1; background: var(--paper);
+    box-shadow: inset -1px 0 0 var(--rule); }
+  table.rank tbody tr:hover > :is(.pos, th) { background: var(--tint); }
+}
 .sort { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px; margin: -4px -6px; border: 0;
   border-radius: 6px; background: none; color: inherit; font: inherit; letter-spacing: inherit;
   text-transform: inherit; cursor: pointer; text-align: right; transition: color 160ms, background-color 160ms; }
@@ -425,6 +442,7 @@ table.rank tbody.model-group tr[data-unit] > th { padding-left: 22px; }
 th[aria-sort] .sort { color: var(--brand-ink); }
 th[aria-sort] .sort-glyph { opacity: 1; clip-path: inset(0 0 50% 0); }
 th[aria-sort=ascending] .sort-glyph { transform: rotate(180deg); }
+.rank-sortby { display: none; }
 table.rank td.num { position: relative; padding-top: 14px; padding-bottom: 24px; transition: background-color 220ms; }
 /* The track behind each bar, so its length reads against the full scale. */
 table.rank td.num::before { content: ""; position: absolute; left: 8px; right: 8px; bottom: 10px; height: 5px;
@@ -510,9 +528,11 @@ table.compare .verdict-row td { vertical-align: top; }
   .info-glyph { position: relative; }
   /* The ranking: one card per model, closeness first and large, the other metrics in two columns. */
   table.rank { margin-top: 12px; font-size: 16px; }
-  table.rank > thead > tr { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
-  table.rank > thead > tr > th { padding: 0; border: 0; text-align: left; white-space: normal; background: none; }
-  table.rank > thead > tr > th.pos, table.rank > thead > tr > th:nth-child(2) { display: none; }
+  table.rank > thead { display: none; }
+  .ranking.live .rank-sortby { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 14px; font-size: 14px;
+    color: var(--ink-2); }
+  .rank-sortby select { min-height: 44px; padding: 8px 12px; border: 1px solid var(--rule-strong); border-radius: 8px;
+    background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; }
   .sort, .hw-sortby { min-height: 44px; margin: 0; padding: 6px 12px; border: 1px solid var(--rule-strong);
     border-radius: 999px; background: var(--paper); font-size: 14px; line-height: 1.2; text-align: left; }
   th[aria-sort] .sort, .hw-sortby[aria-pressed=true] { border-color: var(--brand); background: var(--brand-tint); }
@@ -598,10 +618,20 @@ a { color: var(--brand); text-underline-offset: 3px; }
 .picks h1 { margin: 0 0 10px; font-size: 2rem; letter-spacing: -0.02em; }
 .picks-lede { max-width: 80ch; margin: 0 0 20px; font-size: 1.05rem; line-height: 1.6; }
 .picks-lede strong { color: var(--brand-ink); }
-.picks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+.picks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
 .pick { padding: 18px 20px; border: 1px solid var(--rule); border-top: 3px solid #1de9b6; border-radius: 12px;
   background: var(--paper); }
-.pick h2 { margin: 0 0 12px; font-size: 1.12rem; line-height: 1.25; color: var(--brand-ink); }
+.picks-role { margin: 26px 0 12px; font: 650 0.8rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-2); }
+.pick h3 { margin: 0 0 12px; font-size: 1.12rem; line-height: 1.25; color: var(--brand-ink); }
+.podium { margin: 0 0 14px; padding: 0; list-style: none; display: grid; gap: 10px; }
+.place { display: grid; grid-template-columns: 26px 1fr; align-items: start; gap: 8px; }
+.place-mark { display: inline-grid; place-items: center; width: 26px; height: 24px; font-size: 1.3rem; line-height: 1; }
+.place-model { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.place-model strong { font-family: var(--display); font-size: 1.02rem; }
+.pick-mac { color: var(--ink-2); font-size: 0.82rem; }
+.place-spoon { margin-top: 4px; padding-top: 10px; border-top: 1px dashed var(--rule); }
+.place-none { color: var(--ink-2); }
 .pick dl { margin: 0; display: grid; gap: 10px; }
 .pick dt { color: var(--ink-2); font-size: 0.74rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
 .pick dd { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
