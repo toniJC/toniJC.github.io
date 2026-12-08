@@ -51,7 +51,7 @@ En lo más difícil, sí. Pero mira para qué usa la gente la IA. Un estudio de 
 Resumir un documento, redactar un correo, traducir, explicar algo que no entiendes, mejorar un texto. Son las mismas tareas que ya se hacían hace dos años, y para ellas no necesitas el modelo más potente del mercado.
 
 ```callout clave
-**No necesitas el mejor martillo del mercado para clavar un clavo de 25 céntimos.** Con el martillo del chino, te vale. El martillo caro se nota en los trabajos difíciles, no en colgar un cuadro.
+**No necesitas el mejor martillo del mercado para clavar un clavo de 25 céntimos.** Con uno de cinco euros, te vale. El martillo caro se nota en los trabajos difíciles, no en colgar un cuadro.
 ```
 
 ## Lo honesto: dónde sí se nota
