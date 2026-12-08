@@ -4,6 +4,7 @@ description: He usado casi todos durante siete meses, con el mismo Mac y modelos
 date: 2026-12-08
 stat: 2x
 stat_label: más rápido Splash que MTPLX en mis sesiones largas
+cover_alt: Un núcleo verde luminoso sobre un pedestal, rodeado de cuatro vehículos muy distintos con el capó abierto esperando recibirlo.
 order: 3
 ---
 El modelo es el cerebro; el motor de inferencia es lo que lo hace funcionar en tu máquina. Y elegir mal el motor me ha costado más que elegir mal el modelo: el mismo Qwen 3.8 27B pasó de colgarse a los 110.000 tokens a aguantar sesiones de 147.000 solo con cambiar de motor.

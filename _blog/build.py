@@ -320,7 +320,7 @@ def parse(path, lang="es"):
     return {"title": meta["title"], "description": meta["description"],
             "date": datetime.date.fromisoformat(meta["date"]), "order": int(meta["order"]),
             "html": markdown(body, lang), "minutes": reading_minutes(re.sub(r"```.*?```", "", body, flags=re.S)),
-            "stat": meta.get("stat"), "stat_label": meta.get("stat_label")}
+            "stat": meta.get("stat"), "stat_label": meta.get("stat_label"), "cover_alt": meta.get("cover_alt") or ""}
 
 
 def load(directory):
@@ -360,7 +360,7 @@ def e(value):
     return html.escape(str(value))
 
 
-def page(lang, title, description, canonical, alternates, body, root, og_type="website"):
+def page(lang, title, description, canonical, alternates, body, root, og_type="website", image=None):
     """One page: head with canonical, hreflang and Open Graph; the site bar; the body; the footer. `root` is the
     relative path from the page to the section root."""
     t = TEXT[lang]
@@ -381,8 +381,8 @@ def page(lang, title, description, canonical, alternates, body, root, og_type="w
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
 <meta property="og:url" content="{canonical}">
-<meta property="og:image" content="{SITE}/images/principal.jpeg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{image or SITE + "/images/principal.jpeg"}">
+<meta name="twitter:card" content="{"summary_large_image" if image else "summary"}">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -430,6 +430,10 @@ def article(lang, posts, index):
     series = "".join(
         f'<li{" aria-current=" + chr(34) + "page" + chr(34) if n == index else ""}><a href="../{other["slug"]}/">'
         f'<span>{n + 1:02d}</span>{e(other["title"])}</a></li>' for n, other in enumerate(posts))
+    cover = ""
+    if post.get("cover"):
+        cover = (f'<img class="cover" src="/{SECTION}/covers/{post["slug"]}.webp" alt="{e(post["cover_alt"])}" '
+                 'width="1280" height="704">')
     body = f"""<div class="article-layout">
 <aside class="side">{toc}<nav class="series" aria-label="{e(t['series_title'])}"><p class="side-title">{t['series_title']}</p><ol>{series}</ol></nav></aside>
 <div class="article-main">
@@ -438,6 +442,7 @@ def article(lang, posts, index):
 <h1>{e(post['title'])}</h1>
 <p class="meta">{t['by']} {AUTHOR} · <time datetime="{post['date'].isoformat()}">{long_date(post['date'], lang)}</time> · {t['minutes'].format(n=post['minutes'])}</p>
 <p class="lede">{e(post['description'])}</p>
+{cover}
 {post['html']}
 </article>
 <nav class="pager" aria-label="{e(t['all'])}">{''.join(neighbours)}</nav>
@@ -445,8 +450,9 @@ def article(lang, posts, index):
 </div>
 </div>"""
     alternates = {code: url(code, post["slug"]) for code in LANGS}
+    image = f"{SITE}/{SECTION}/covers/{post['slug']}.jpg" if post.get("cover") else None
     return page(lang, f"{post['title']} · {t['blog']}", post["description"], url(lang, post["slug"]), alternates,
-                body, "../", og_type="article")
+                body, "../", og_type="article", image=image)
 
 
 def index_page(lang, posts):
@@ -456,7 +462,12 @@ def index_page(lang, posts):
         if post.get("stat"):
             stat = (f'<span class="card-stat"><strong>{e(post["stat"])}</strong>'
                     f'<small>{e(post.get("stat_label") or "")}</small></span>')
-        return (f'<li class="card"><a href="{post["slug"]}/">{stat}<span class="card-num">{n:02d}</span>'
+        image = ""
+        if post.get("cover"):
+            path = f'/{SECTION}/covers/{post["slug"]}'
+            image = (f'<img class="card-img" src="{path}-640.webp" srcset="{path}-640.webp 640w, {path}.webp 1280w" '
+                     f'sizes="(min-width: 760px) 50vw, 100vw" alt="" loading="lazy" width="1280" height="704">')
+        return (f'<li class="card"><a href="{post["slug"]}/">{image}{stat}<span class="card-num">{n:02d}</span>'
                 f'<strong class="card-title">{e(post["title"])}</strong><small>{e(post["description"])}</small>'
                 f'<small class="meta">{long_date(post["date"], lang)} · {t["minutes"].format(n=post["minutes"])}'
                 f"</small></a></li>")
@@ -510,11 +521,21 @@ def write(path, text):
         file.write(text)
 
 
-def build(source, site):
+def build(source, site, covers):
+    """Writes the section into `site`. A post's cover is covers/<slug>.webp (plus <slug>-640.webp for cards and
+    <slug>.jpg for link previews), copied next to the pages."""
     posts = load(source)
     out = os.path.join(site, SECTION)
     if os.path.isdir(out):
         shutil.rmtree(out)
+    for lang in LANGS:
+        for post in posts[lang]:
+            post["cover"] = os.path.exists(os.path.join(covers, post["slug"] + ".webp"))
+    if os.path.isdir(covers):
+        os.makedirs(os.path.join(out, "covers"))
+        for name in sorted(os.listdir(covers)):
+            if name.endswith((".webp", ".jpg")):
+                shutil.copy(os.path.join(covers, name), os.path.join(out, "covers", name))
     for lang in LANGS:
         folder = out if lang == "es" else os.path.join(out, "en")
         for index, post in enumerate(posts[lang]):
@@ -580,6 +601,10 @@ img { max-width: 100%; height: auto; border-radius: 8px; }
   background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none;
   transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
 .card a:hover { border-color: #b9cde3; box-shadow: 0 14px 30px -18px rgba(11, 37, 64, 0.35); transform: translateY(-2px); }
+.card-img { display: block; width: calc(100% + 52px); max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+  margin: -26px -26px 14px; border-radius: 13px 13px 0 0; background: var(--navy); }
+.cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0 0 2em;
+  border-radius: 14px; background: var(--navy); box-shadow: 0 24px 48px -28px rgba(11, 37, 64, 0.55); }
 .card-stat { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 6px;
   border-bottom: 1px solid var(--line); }
 .card-stat strong { font: 800 2.4rem/1 'Bricolage Grotesque', Arial, sans-serif; color: var(--brand); letter-spacing: -0.03em; }
@@ -666,10 +691,12 @@ img { max-width: 100%; height: auto; border-radius: 8px; }
 @media (min-width: 980px) {
   .intro { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
   .intro-stats { grid-template-columns: 1fr; }
-  .cards .card:first-child a { display: grid; grid-template-columns: 200px 1fr; column-gap: 32px; align-content: start; }
-  .cards .card:first-child .card-stat { grid-row: 1 / span 5; flex-direction: column; gap: 8px; padding: 0 32px 0 0;
-    margin: 0; border-bottom: 0; border-right: 1px solid var(--line); }
-  .cards .card:first-child .card-stat strong { font-size: 3.4rem; }
+  .cards .card:first-child a { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 36px;
+    align-content: center; }
+  .cards .card:first-child a > :not(.card-img) { grid-column: 2; }
+  .cards .card:first-child .card-img { grid-column: 1; grid-row: 1 / span 6; width: calc(100% + 26px); height: calc(100% + 48px);
+    aspect-ratio: auto; margin: -26px 0 -22px -26px; border-radius: 13px 0 0 13px; }
+  .cards .card:first-child .card-stat strong { font-size: 3rem; }
 }
 @media (min-width: 1080px) {
   .article-layout { grid-template-columns: 240px minmax(0, 760px); gap: 64px; justify-content: center; }
@@ -688,5 +715,5 @@ img { max-width: 100%; height: auto; border-radius: 8px; }
 
 if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))
-    built = build(os.path.join(here, "posts"), os.path.dirname(here))
+    built = build(os.path.join(here, "posts"), os.path.dirname(here), os.path.join(here, "covers"))
     print(f"blog: {len(built['es'])} posts in {', '.join(LANGS)}", file=sys.stderr)

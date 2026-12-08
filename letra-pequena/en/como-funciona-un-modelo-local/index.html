@@ -13,8 +13,8 @@
 <meta property="og:title" content="How a local model works inside · The Small Print">
 <meta property="og:description" content="Weights, quantization, context and the KV cache, unified memory, and speculative decoding. The five concepts behind almost every problem you will hit.">
 <meta property="og:url" content="https://tonijc.github.io/letra-pequena/en/como-funciona-un-modelo-local/">
-<meta property="og:image" content="https://tonijc.github.io/images/principal.jpeg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://tonijc.github.io/letra-pequena/covers/como-funciona-un-modelo-local.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,6 +42,7 @@
 <h1>How a local model works inside</h1>
 <p class="meta">By Antonio Junquera Criado · <time datetime="2026-12-08">December 8, 2026</time> · 5 min read</p>
 <p class="lede">Weights, quantization, context and the KV cache, unified memory, and speculative decoding. The five concepts behind almost every problem you will hit.</p>
+<img class="cover" src="/letra-pequena/covers/como-funciona-un-modelo-local.webp" alt="A chip cut open like a miniature warehouse: below, forklifts stack crates; above, a pile of green cubes almost reaches the ceiling while a gauge moves into orange." width="1280" height="704">
 <p>When I started, I thought running a model locally meant downloading a file and pressing "play". Then came the out-of-memory crashes, the speeds that did not add up, and a 27-billion-parameter model running at half the speed of a 35-billion one.</p>
 <p>All of it comes down to five concepts. You do not need the maths; you need to know where the memory goes and where the time goes.</p>
 <h2 id="1-weights-the-model-is-a-very-big-file">1. Weights: the model is a very big file</h2>

@@ -4,6 +4,7 @@ description: Weights, quantization, context and the KV cache, unified memory, an
 date: 2026-12-08
 stat: 64 KB
 stat_label: of memory per token of context on a dense 27B
+cover_alt: A chip cut open like a miniature warehouse: below, forklifts stack crates; above, a pile of green cubes almost reaches the ceiling while a gauge moves into orange.
 order: 2
 ---
 When I started, I thought running a model locally meant downloading a file and pressing "play". Then came the out-of-memory crashes, the speeds that did not add up, and a 27-billion-parameter model running at half the speed of a 35-billion one.

@@ -13,8 +13,8 @@
 <meta property="og:title" content="Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX · The Small Print">
 <meta property="og:description" content="I have used almost all of them over seven months, on the same Mac with similar models. What each one is, what I measured, and which I would pick for what.">
 <meta property="og:url" content="https://tonijc.github.io/letra-pequena/en/motores-de-inferencia-en-mac/">
-<meta property="og:image" content="https://tonijc.github.io/images/principal.jpeg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://tonijc.github.io/letra-pequena/covers/motores-de-inferencia-en-mac.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,6 +42,7 @@
 <h1>Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX</h1>
 <p class="meta">By Antonio Junquera Criado · <time datetime="2026-12-08">December 8, 2026</time> · 9 min read</p>
 <p class="lede">I have used almost all of them over seven months, on the same Mac with similar models. What each one is, what I measured, and which I would pick for what.</p>
+<img class="cover" src="/letra-pequena/covers/motores-de-inferencia-en-mac.webp" alt="A glowing green core on a pedestal, surrounded by four very different vehicles with their bonnets open, waiting to receive it." width="1280" height="704">
 <p>The model is the brain; the inference engine is what makes it run on your machine. And picking the wrong engine has cost me more than picking the wrong model: the same Qwen 3.8 27B went from crashing at 110,000 tokens to handling 147,000-token sessions just by switching engines.</p>
 <p>This article is my experience with each one, in the order I met them, on an M5 Max with 128 GB. I always separate <strong>what I measured</strong> from <strong>what the vendor says</strong>. Versions and dates are as of December 2026; this changes every week.</p>
 <h2 id="the-map-in-one-table">The map in one table</h2>

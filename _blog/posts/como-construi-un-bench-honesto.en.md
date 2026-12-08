@@ -4,6 +4,7 @@ description: Hidden tests, a blind judge, fixed rules and a reference solution. 
 date: 2026-12-08
 stat: 117
 stat_label: runs, each with hidden tests and a blind judge
+cover_alt: A blindfolded judge scores a blind tasting: silver cloches, a glowing green cube on a plate, a balance scale, a stopwatch and a magnifying glass.
 order: 5
 ---
 Every time a new model comes out, someone asks it for an HTML to-do list and posts the result. They all come out fine. That is why they are useless.

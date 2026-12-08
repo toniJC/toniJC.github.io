@@ -4,6 +4,7 @@ description: Pesos, cuantización, contexto y caché KV, memoria unificada y dec
 date: 2026-12-08
 stat: 64 KB
 stat_label: de memoria por cada token de contexto en un 27B denso
+cover_alt: Un chip abierto como un almacén en miniatura: abajo, carretillas apilan cajas; arriba, una montaña de cubos verdes casi llega al techo y un indicador entra en naranja.
 order: 2
 ---
 Cuando empecé, pensaba que ejecutar un modelo en local era descargar un fichero y pulsar «play». Luego vinieron los cuelgues por memoria, las velocidades que no cuadraban y un modelo de 27 mil millones de parámetros que iba la mitad de rápido que uno de 35.

@@ -13,8 +13,8 @@ def write(path, text):
         file.write(text)
 
 
-def post(title, date, order, body="Texto.", description="Resumen."):
-    return f"---\ntitle: {title}\ndescription: {description}\ndate: {date}\norder: {order}\n---\n{body}\n"
+def post(title, date, order, body="Texto.", description="Resumen.", extra=""):
+    return f"---\ntitle: {title}\ndescription: {description}\ndate: {date}\norder: {order}\n{extra}---\n{body}\n"
 
 
 class MarkdownTests(unittest.TestCase):
@@ -171,9 +171,13 @@ class BuildTests(unittest.TestCase):
               'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url><loc>https://tonijc.github.io/</loc></url>\n'
               '</urlset>\n')
         for slug, order, es, en in (("uno", 1, "Primero", "First"), ("dos", 2, "Segundo", "Second")):
-            write(os.path.join(self.src, f"{slug}.es.md"), post(es, "2026-12-0" + str(order), order))
+            alt = "cover_alt: Una portada\n" if slug == "uno" else ""
+            write(os.path.join(self.src, f"{slug}.es.md"), post(es, "2026-12-0" + str(order), order, extra=alt))
             write(os.path.join(self.src, f"{slug}.en.md"), post(en, "2026-12-0" + str(order), order))
-        build.build(self.src, self.site)
+        self.covers = tempfile.mkdtemp()
+        for name in ("uno.webp", "uno-640.webp", "uno.jpg"):
+            write(os.path.join(self.covers, name), "img")
+        build.build(self.src, self.site, self.covers)
 
     def read(self, *parts):
         with open(os.path.join(self.site, *parts), encoding="utf-8") as file:
@@ -192,7 +196,7 @@ class BuildTests(unittest.TestCase):
 
     def test_article_has_a_table_of_contents(self):
         write(os.path.join(self.src, "uno.es.md"), post("Primero", "2026-12-01", 1, body="## Uno\n\n## Dos\n\n## Tres"))
-        build.build(self.src, self.site)
+        build.build(self.src, self.site, self.covers)
         page = self.read("letra-pequena", "uno", "index.html")
         self.assertIn('<nav class="toc"', page)
         self.assertIn('<a href="#dos">Dos</a>', page)
@@ -200,7 +204,7 @@ class BuildTests(unittest.TestCase):
     def test_index_card_shows_the_post_stat(self):
         write(os.path.join(self.src, "uno.es.md"), post("Primero", "2026-12-01", 1).replace(
             "order: 1", "order: 1\nstat: 2x\nstat_label: más rápido"))
-        build.build(self.src, self.site)
+        build.build(self.src, self.site, self.covers)
         index = self.read("letra-pequena", "index.html")
         self.assertIn('<span class="card-stat"><strong>2x</strong>', index)
         self.assertIn("más rápido", index)
@@ -222,7 +226,7 @@ class BuildTests(unittest.TestCase):
         ET.fromstring(self.read("letra-pequena", "en", "feed.xml"))
 
     def test_sitemap_gets_the_blog_once(self):
-        build.build(self.src, self.site)
+        build.build(self.src, self.site, self.covers)
         sitemap = self.read("sitemap.xml")
         ET.fromstring(sitemap)
         self.assertEqual(sitemap.count("<loc>https://tonijc.github.io/letra-pequena/uno/</loc>"), 1)
@@ -233,18 +237,28 @@ class BuildTests(unittest.TestCase):
         path = os.path.join(self.site, "sitemap.xml")
         old = "  <url><loc>https://tonijc.github.io/blog/uno/</loc></url>\n"
         write(path, self.read("sitemap.xml").replace("</urlset>", old + "</urlset>"))
-        build.build(self.src, self.site)
+        build.build(self.src, self.site, self.covers)
         self.assertNotIn("tonijc.github.io/blog/", self.read("sitemap.xml"))
 
     def test_the_section_is_called_the_small_print(self):
-        build.build(self.src, self.site)
+        build.build(self.src, self.site, self.covers)
         self.assertIn("<h1>La letra pequeña</h1>", self.read("letra-pequena", "index.html"))
         self.assertIn("<h1>The Small Print</h1>", self.read("letra-pequena", "en", "index.html"))
+
+    def test_a_post_with_a_cover_shows_it(self):
+        article, index = self.read("letra-pequena", "uno", "index.html"), self.read("letra-pequena", "index.html")
+        self.assertIn('<img class="cover" src="/letra-pequena/covers/uno.webp" alt="Una portada"', article)
+        self.assertIn('srcset="/letra-pequena/covers/uno-640.webp 640w, /letra-pequena/covers/uno.webp 1280w"', index)
+        self.assertIn('<meta property="og:image" content="https://tonijc.github.io/letra-pequena/covers/uno.jpg">', article)
+        self.assertTrue(os.path.exists(os.path.join(self.site, "letra-pequena", "covers", "uno-640.webp")))
+
+    def test_a_post_without_a_cover_has_no_image(self):
+        self.assertNotIn("<img", self.read("letra-pequena", "dos", "index.html"))
 
     def test_a_removed_post_disappears(self):
         os.remove(os.path.join(self.src, "dos.es.md"))
         os.remove(os.path.join(self.src, "dos.en.md"))
-        build.build(self.src, self.site)
+        build.build(self.src, self.site, self.covers)
         self.assertFalse(os.path.exists(os.path.join(self.site, "letra-pequena", "dos")))
         self.assertNotIn("/letra-pequena/dos/", self.read("sitemap.xml"))
 

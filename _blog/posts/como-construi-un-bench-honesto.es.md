@@ -4,6 +4,7 @@ description: Tests ocultos, un juez a ciegas, reglas fijas y una solución de re
 date: 2026-12-08
 stat: 117
 stat_label: ejecuciones, cada una con tests ocultos y juez a ciegas
+cover_alt: Un juez con los ojos vendados puntúa en una cata a ciegas: campanas de plata, un cubo verde luminoso en un plato, una balanza, un cronómetro y una lupa.
 order: 5
 ---
 Cada vez que sale un modelo nuevo, alguien le pide una lista de tareas en HTML y publica el resultado. Todas salen bien. Por eso no sirven para nada.

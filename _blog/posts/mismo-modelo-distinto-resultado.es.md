@@ -4,6 +4,7 @@ description: En mi benchmark hay modelos que «parecen el mismo» y no rinden ig
 date: 2026-12-08
 stat: 6,1 min
 stat_label: frente a 14,1: mismo resultado, menos de la mitad de tiempo
+cover_alt: Dos robots idénticos; una lupa revela en uno de ellos un engranaje naranja fuera de sitio, y su sombra en la pared es un garabato enredado.
 order: 4
 ---
 Cuando publiqué los resultados de [mi benchmark](/bench/), la pregunta más repetida fue: «¿Pero Inkling 2 Mini y Swift-Inkling 2 Mini no son el mismo modelo?». Y otra: «¿Por qué hay tres Qwen 4 35B-A3B?».

@@ -4,6 +4,7 @@ description: Siete meses programando con modelos que corren en mi propio Mac. Lo
 date: 2026-12-08
 stat: 99 %
 stat_label: de tests ocultos aprobados; la calidad aún pide revisión
+cover_alt: Una nube pequeña y luminosa dentro de una campana de cristal sobre un escritorio, junto a un portátil y una lupa; al fondo, las luces de la ciudad.
 order: 1
 ---
 En mayo de 2026 me propuse algo concreto: trabajar con un agente de código sin mandar una sola línea a la nube. Ni API key de Anthropic, ni de OpenAI. Todo en un Mac con M5 Max y 128 GB de memoria unificada.

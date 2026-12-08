@@ -4,6 +4,7 @@ description: Seven months coding with models that run on my own Mac. What really
 date: 2026-12-08
 stat: 99%
 stat_label: of hidden tests passed; quality still needs review
+cover_alt: A small glowing cloud inside a glass bell jar on a desk, next to a laptop and a magnifying glass, with city lights in the background.
 order: 1
 ---
 In May 2026 I set myself a concrete goal: work with a coding agent without sending a single line to the cloud. No Anthropic API key, no OpenAI key. Everything on a Mac with an M5 Max and 128 GB of unified memory.

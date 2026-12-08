@@ -13,8 +13,8 @@
 <meta property="og:title" content="Same model, different result: fine-tunes, quantization and adapters · The Small Print">
 <meta property="og:description" content="My benchmark has models that &quot;look the same&quot; and do not perform the same. What really changes between them, with the measured data.">
 <meta property="og:url" content="https://tonijc.github.io/letra-pequena/en/mismo-modelo-distinto-resultado/">
-<meta property="og:image" content="https://tonijc.github.io/images/principal.jpeg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://tonijc.github.io/letra-pequena/covers/mismo-modelo-distinto-resultado.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,6 +42,7 @@
 <h1>Same model, different result: fine-tunes, quantization and adapters</h1>
 <p class="meta">By Antonio Junquera Criado · <time datetime="2026-12-08">December 8, 2026</time> · 4 min read</p>
 <p class="lede">My benchmark has models that &quot;look the same&quot; and do not perform the same. What really changes between them, with the measured data.</p>
+<img class="cover" src="/letra-pequena/covers/mismo-modelo-distinto-resultado.webp" alt="Two identical robots; a magnifying glass reveals an out-of-place orange gear inside one of them, whose shadow on the wall is a tangled scribble." width="1280" height="704">
 <p>When I published the results of <a href="/bench/en/">my benchmark</a>, the question I got most was: "Aren't Inkling 2 Mini and Swift-Inkling 2 Mini the same model?". And another: "Why are there three Qwen 4 35B-A3B?".</p>
 <p>Good question, because the answer explains something almost nobody tells you: <strong>a model is not a name</strong>. It is specific weights, in a specific format, served in a specific way. Change any of the three and the result changes.</p>
 <p>First, an important clarification. <strong>The engine does not change in my benchmark</strong>: all 117 runs use <a href="../motores-de-inferencia-en-mac/">Splash</a>, with the same agent and the same machine. What changes between these models is the model itself. That is why the comparison is clean.</p>

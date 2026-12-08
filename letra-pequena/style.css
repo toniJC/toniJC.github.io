@@ -52,6 +52,10 @@ img { max-width: 100%; height: auto; border-radius: 8px; }
   background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none;
   transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
 .card a:hover { border-color: #b9cde3; box-shadow: 0 14px 30px -18px rgba(11, 37, 64, 0.35); transform: translateY(-2px); }
+.card-img { display: block; width: calc(100% + 52px); max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+  margin: -26px -26px 14px; border-radius: 13px 13px 0 0; background: var(--navy); }
+.cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0 0 2em;
+  border-radius: 14px; background: var(--navy); box-shadow: 0 24px 48px -28px rgba(11, 37, 64, 0.55); }
 .card-stat { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 6px;
   border-bottom: 1px solid var(--line); }
 .card-stat strong { font: 800 2.4rem/1 'Bricolage Grotesque', Arial, sans-serif; color: var(--brand); letter-spacing: -0.03em; }
@@ -138,10 +142,12 @@ img { max-width: 100%; height: auto; border-radius: 8px; }
 @media (min-width: 980px) {
   .intro { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
   .intro-stats { grid-template-columns: 1fr; }
-  .cards .card:first-child a { display: grid; grid-template-columns: 200px 1fr; column-gap: 32px; align-content: start; }
-  .cards .card:first-child .card-stat { grid-row: 1 / span 5; flex-direction: column; gap: 8px; padding: 0 32px 0 0;
-    margin: 0; border-bottom: 0; border-right: 1px solid var(--line); }
-  .cards .card:first-child .card-stat strong { font-size: 3.4rem; }
+  .cards .card:first-child a { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 36px;
+    align-content: center; }
+  .cards .card:first-child a > :not(.card-img) { grid-column: 2; }
+  .cards .card:first-child .card-img { grid-column: 1; grid-row: 1 / span 6; width: calc(100% + 26px); height: calc(100% + 48px);
+    aspect-ratio: auto; margin: -26px 0 -22px -26px; border-radius: 13px 0 0 13px; }
+  .cards .card:first-child .card-stat strong { font-size: 3rem; }
 }
 @media (min-width: 1080px) {
   .article-layout { grid-template-columns: 240px minmax(0, 760px); gap: 64px; justify-content: center; }

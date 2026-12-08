@@ -4,6 +4,7 @@ description: I have used almost all of them over seven months, on the same Mac w
 date: 2026-12-08
 stat: 2x
 stat_label: faster on Splash than MTPLX in my long sessions
+cover_alt: A glowing green core on a pedestal, surrounded by four very different vehicles with their bonnets open, waiting to receive it.
 order: 3
 ---
 The model is the brain; the inference engine is what makes it run on your machine. And picking the wrong engine has cost me more than picking the wrong model: the same Qwen 3.8 27B went from crashing at 110,000 tokens to handling 147,000-token sessions just by switching engines.

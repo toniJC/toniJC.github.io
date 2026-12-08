@@ -4,6 +4,7 @@ description: My benchmark has models that "look the same" and do not perform the
 date: 2026-12-08
 stat: 6.1 min
 stat_label: versus 14.1: same result, less than half the time
+cover_alt: Two identical robots; a magnifying glass reveals an out-of-place orange gear inside one of them, whose shadow on the wall is a tangled scribble.
 order: 4
 ---
 When I published the results of [my benchmark](/bench/en/), the question I got most was: "Aren't Inkling 2 Mini and Swift-Inkling 2 Mini the same model?". And another: "Why are there three Qwen 4 35B-A3B?".
