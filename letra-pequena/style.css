@@ -59,6 +59,12 @@ th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var
 th { font-weight: 500; color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 img { max-width: 100%; height: auto; border-radius: 8px; }
+.rss { max-width: 44rem; }
+.feed-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.feed-box code { padding: 8px 12px; font-size: 0.9rem; overflow-wrap: anywhere; }
+.copy { font: 600 0.9rem/1 'DM Sans', Arial, sans-serif; padding: 9px 16px; border: 0; border-radius: 999px;
+  background: var(--navy); color: #fff; cursor: pointer; }
+.copy:hover { background: var(--brand); }
 
 /* index */
 .intro { display: grid; gap: 32px; align-items: center; margin-bottom: 40px; }

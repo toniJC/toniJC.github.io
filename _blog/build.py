@@ -17,6 +17,7 @@ import os
 import re
 import shutil
 import sys
+import urllib.parse
 
 SITE = "https://tonijc.github.io"
 LANGS = ("es", "en")
@@ -36,6 +37,9 @@ TEXT = {
         "toc": "En este artículo", "series_title": "La serie",
         "facts": (("7 meses", "con modelos en local, desde mayo de 2026"), ("6 motores", "probados en el mismo Mac"),
                   ("117", "ejecuciones medidas en tareas .NET reales")),
+        "rss": ("Sigue la serie por RSS", "Cada martes sale una parte nueva. Con un lector de RSS te llega sola, sin depender de redes sociales ni del correo.",
+                "Copia esta dirección y pégala en tu lector de RSS:", "Copiar", "Copiada", "O ábrela directamente en:",
+                "¿Qué es RSS? Una forma de seguir webs sin algoritmos de por medio: tu lector te avisa cuando hay algo nuevo, y nada más."),
         "footer": "Los datos salen de mi benchmark y de mis notas. Redactado con ayuda de IA y revisado por mí.",
         "months": ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
                    "octubre", "noviembre", "diciembre"),
@@ -51,6 +55,9 @@ TEXT = {
         "toc": "In this article", "series_title": "The series",
         "facts": (("7 months", "with local models, since May 2026"), ("6 engines", "tried on the same Mac"),
                   ("117", "runs measured on real .NET tasks")),
+        "rss": ("Follow the series by RSS", "A new part comes out every Tuesday. With an RSS reader it reaches you on its own, without relying on social networks or email.",
+                "Copy this address and paste it into your RSS reader:", "Copy", "Copied", "Or open it directly in:",
+                "What is RSS? A way to follow websites with no algorithm in between: your reader tells you when there is something new, and nothing else."),
         "footer": "The data comes from my benchmark and my notes. Written with AI help and reviewed by me.",
         "months": ("January", "February", "March", "April", "May", "June", "July", "August", "September",
                    "October", "November", "December"),
@@ -432,7 +439,7 @@ def page(lang, title, description, canonical, alternates, body, root, og_type="w
 {body}
 </main>
 <footer class="foot">
-<p>{t['footer']} · <a href="{root}feed.xml">{t['feed']}</a> · <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener">LinkedIn</a></p>
+<p>{t['footer']} · <a href="{root}rss/">{t['feed']}</a> · <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener">LinkedIn</a></p>
 </footer>
 </body>
 </html>
@@ -516,6 +523,27 @@ def index_page(lang, posts):
     return page(lang, f"{t['blog']} · {t['kicker']} · {AUTHOR}", t["lede"], url(lang), alternates, body, "")
 
 
+def rss_page(lang):
+    """Where the RSS link leads: a browser shows a feed as raw XML, so this page explains how to subscribe."""
+    t = TEXT[lang]
+    title, lede, how, copy, copied, open_in, what = t["rss"]
+    feed_url = f"{SITE}{base(lang)}feed.xml"
+    quoted = urllib.parse.quote(feed_url, safe="")
+    body = f"""<article class="post rss">
+<p class="kicker"><a href="../">{t['blog']}</a> · RSS</p>
+<h1>{e(title)}</h1>
+<p class="lede">{e(lede)}</p>
+<p>{e(how)}</p>
+<p class="feed-box"><code id="feed-url">{feed_url}</code> <button type="button" class="copy" data-done="{e(copied)}">{e(copy)}</button></p>
+<p>{e(open_in)} <a href="https://feedly.com/i/subscription/feed%2F{quoted}" target="_blank" rel="noopener">Feedly</a> · <a href="https://www.inoreader.com/?add_feed={quoted}" target="_blank" rel="noopener">Inoreader</a></p>
+<p class="meta">{e(what)}</p>
+</article>
+<script>document.querySelector(".copy").addEventListener("click", function () {{ var b = this;
+navigator.clipboard.writeText(document.getElementById("feed-url").textContent).then(function () {{ b.textContent = b.dataset.done; }}); }});</script>"""
+    alternates = {code: url(code, "rss") for code in LANGS}
+    return page(lang, f"{title} · {t['blog']}", lede, url(lang, "rss"), alternates, body, "../")
+
+
 def feed(lang, posts):
     t = TEXT[lang]
     items = "\n".join(
@@ -578,6 +606,7 @@ def build(source, site, covers, glossary=None, today=None):
             write(os.path.join(folder, post["slug"], "index.html"), article(lang, posts[lang], index, (glossary or {}).get(lang)))
         write(os.path.join(folder, "index.html"), index_page(lang, posts[lang]))
         write(os.path.join(folder, "feed.xml"), feed(lang, posts[lang]))
+        write(os.path.join(folder, "rss", "index.html"), rss_page(lang))
     write(os.path.join(out, "style.css"), STYLE)
     sitemap(os.path.join(site, "sitemap.xml"), posts)
     return posts
@@ -644,6 +673,12 @@ th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var
 th { font-weight: 500; color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 img { max-width: 100%; height: auto; border-radius: 8px; }
+.rss { max-width: 44rem; }
+.feed-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.feed-box code { padding: 8px 12px; font-size: 0.9rem; overflow-wrap: anywhere; }
+.copy { font: 600 0.9rem/1 'DM Sans', Arial, sans-serif; padding: 9px 16px; border: 0; border-radius: 999px;
+  background: var(--navy); color: #fff; cursor: pointer; }
+.copy:hover { background: var(--brand); }
 
 /* index */
 .intro { display: grid; gap: 32px; align-items: center; margin-bottom: 40px; }

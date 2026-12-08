@@ -343,6 +343,14 @@ class BuildTests(unittest.TestCase):
                       'hreflang="es" lang="es" aria-current="true">ES</a><a href="/letra-pequena/en/uno/" '
                       'hreflang="en" lang="en">EN</a></div>', es)
 
+    def test_the_rss_link_opens_a_page_that_explains_how_to_subscribe(self):
+        es, en = self.read("letra-pequena", "rss", "index.html"), self.read("letra-pequena", "en", "rss", "index.html")
+        self.assertIn('<code id="feed-url">https://tonijc.github.io/letra-pequena/feed.xml</code>', es)
+        self.assertIn('https://feedly.com/i/subscription/feed%2Fhttps%3A%2F%2Ftonijc.github.io%2Fletra-pequena%2Ffeed.xml', es)
+        self.assertIn('<code id="feed-url">https://tonijc.github.io/letra-pequena/en/feed.xml</code>', en)
+        self.assertIn('<a href="../rss/">RSS</a>', self.read("letra-pequena", "uno", "index.html"))
+        self.assertIn('<a href="rss/">RSS</a>', self.read("letra-pequena", "index.html"))
+
     def test_a_removed_post_disappears(self):
         os.remove(os.path.join(self.src, "dos.es.md"))
         os.remove(os.path.join(self.src, "dos.en.md"))

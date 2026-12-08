@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sigue la serie por RSS · La letra pequeña</title>
+<meta name="description" content="Cada martes sale una parte nueva. Con un lector de RSS te llega sola, sin depender de redes sociales ni del correo.">
+<meta name="author" content="Antonio Junquera Criado">
+<link rel="canonical" href="https://tonijc.github.io/letra-pequena/rss/">
+<link rel="alternate" hreflang="es" href="https://tonijc.github.io/letra-pequena/rss/"><link rel="alternate" hreflang="en" href="https://tonijc.github.io/letra-pequena/en/rss/"><link rel="alternate" hreflang="x-default" href="https://tonijc.github.io/letra-pequena/rss/">
+<link rel="alternate" type="application/rss+xml" title="La letra pequeña · Antonio Junquera Criado" href="https://tonijc.github.io/letra-pequena/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sigue la serie por RSS · La letra pequeña">
+<meta property="og:description" content="Cada martes sale una parte nueva. Con un lector de RSS te llega sola, sin depender de redes sociales ni del correo.">
+<meta property="og:url" content="https://tonijc.github.io/letra-pequena/rss/">
+<meta property="og:image" content="https://tonijc.github.io/images/principal.jpeg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap">
+<link rel="stylesheet" href="/letra-pequena/style.css">
+</head>
+<body>
+<header class="site-head">
+<div class="site-top">
+<a class="site-back" href="/">← Antonio Junquera Criado · CV</a>
+<nav class="site-nav" aria-label="Secciones"><a href="/#sobre-mi">Sobre mí</a><a href="/#ia">IA</a><a href="/#experiencia">Experiencia</a><a href="/bench/">Benchmark</a><a href="/letra-pequena/" aria-current="page">La letra pequeña</a></nav>
+<div class="lang-toggle" role="group" aria-label="Idioma"><a href="/letra-pequena/rss/" hreflang="es" lang="es" aria-current="true">ES</a><a href="/letra-pequena/en/rss/" hreflang="en" lang="en">EN</a></div>
+</div>
+</header>
+<main>
+<article class="post rss">
+<p class="kicker"><a href="../">La letra pequeña</a> · RSS</p>
+<h1>Sigue la serie por RSS</h1>
+<p class="lede">Cada martes sale una parte nueva. Con un lector de RSS te llega sola, sin depender de redes sociales ni del correo.</p>
+<p>Copia esta dirección y pégala en tu lector de RSS:</p>
+<p class="feed-box"><code id="feed-url">https://tonijc.github.io/letra-pequena/feed.xml</code> <button type="button" class="copy" data-done="Copiada">Copiar</button></p>
+<p>O ábrela directamente en: <a href="https://feedly.com/i/subscription/feed%2Fhttps%3A%2F%2Ftonijc.github.io%2Fletra-pequena%2Ffeed.xml" target="_blank" rel="noopener">Feedly</a> · <a href="https://www.inoreader.com/?add_feed=https%3A%2F%2Ftonijc.github.io%2Fletra-pequena%2Ffeed.xml" target="_blank" rel="noopener">Inoreader</a></p>
+<p class="meta">¿Qué es RSS? Una forma de seguir webs sin algoritmos de por medio: tu lector te avisa cuando hay algo nuevo, y nada más.</p>
+</article>
+<script>document.querySelector(".copy").addEventListener("click", function () { var b = this;
+navigator.clipboard.writeText(document.getElementById("feed-url").textContent).then(function () { b.textContent = b.dataset.done; }); });</script>
+</main>
+<footer class="foot">
+<p>Los datos salen de mi benchmark y de mis notas. Redactado con ayuda de IA y revisado por mí. · <a href="../rss/">RSS</a> · <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener">LinkedIn</a></p>
+</footer>
+</body>
+</html>
