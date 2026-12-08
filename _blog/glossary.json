@@ -1,0 +1,34 @@
+{
+  "es": {
+    "token": "La unidad mínima de texto que lee y escribe un modelo: una palabra corta o un trozo de una larga.",
+    "prompt": "Todo el texto que recibe el modelo en una petición: instrucciones, historial de la conversación y ficheros.",
+    "caché KV": "La memoria donde el modelo guarda lo que ya ha leído de la conversación para no recalcularlo. Crece con cada token de contexto.",
+    "caché de prefijo": "Reutiliza el cálculo del principio de una petición cuando coincide con una anterior, para no volver a leerlo.",
+    "cuantización": "Guardar los pesos del modelo con menos bits (8, 4…) para que ocupe menos y vaya más rápido, a cambio de algo de calidad.",
+    "mezcla de expertos": "Una arquitectura (MoE) que solo activa una parte de sus parámetros en cada token: ocupa como un modelo grande y lee como uno pequeño.",
+    "memoria unificada": "En los Mac con Apple Silicon, CPU y GPU comparten la misma memoria: el modelo no tiene que caber en una tarjeta gráfica aparte.",
+    "decodificación especulativa": "Un modelo pequeño propone varios tokens y el grande los verifica de una vez. Si acierta, ganas velocidad sin cambiar el resultado.",
+    "MTP": "Predicción de varios tokens a la vez: cabezas extra del propio modelo que hacen de borrador para la decodificación especulativa.",
+    "GGUF": "El formato de fichero de modelos de llama.cpp, que también usan Ollama y LM Studio.",
+    "MLX": "El framework de Apple para ejecutar y entrenar modelos en sus chips, y el formato de modelo que usa.",
+    "fine-tune": "Un modelo reentrenado a partir de otro para cambiar su comportamiento. Comparte arquitectura con el original.",
+    "LoRA": "Un adaptador ligero que modifica un modelo sin reentrenarlo entero: se carga encima del modelo base.",
+    "tests ocultos": "Tests que el modelo no ve mientras trabaja. Solo se ejecutan al final, para comprobar su solución."
+  },
+  "en": {
+    "token": "The smallest unit of text a model reads and writes: a short word or a piece of a longer one.",
+    "prompt": "All the text a model receives in one request: instructions, conversation history and files.",
+    "KV cache": "The memory where the model keeps what it has already read in the conversation so it does not recompute it. It grows with every token of context.",
+    "prefix cache": "Reuses the work done on the start of a request when it matches an earlier one, so it is not read again.",
+    "quantization": "Storing the model's weights with fewer bits (8, 4…) so it takes less memory and runs faster, at some cost in quality.",
+    "mixture of experts": "An architecture (MoE) that activates only part of its parameters for each token: it takes the memory of a big model and reads like a small one.",
+    "unified memory": "On Apple Silicon Macs, the CPU and GPU share the same memory: the model does not have to fit on a separate graphics card.",
+    "speculative decoding": "A small model proposes several tokens and the big one verifies them in one pass. When it guesses right, you gain speed without changing the output.",
+    "MTP": "Multi-token prediction: extra heads in the model itself that act as the draft for speculative decoding.",
+    "GGUF": "llama.cpp's model file format, also used by Ollama and LM Studio.",
+    "MLX": "Apple's framework to run and train models on its chips, and the model format it uses.",
+    "fine-tune": "A model retrained from another one to change its behavior. It shares the original's architecture.",
+    "LoRA": "A light adapter that changes a model without retraining all of it: it is loaded on top of the base model.",
+    "hidden tests": "Tests the model does not see while it works. They only run at the end, to check its solution."
+  }
+}

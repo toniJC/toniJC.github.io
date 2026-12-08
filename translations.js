@@ -22,6 +22,8 @@ window.TRANSLATIONS = {
     'nav.ai': 'IA',
     'nav.experience': 'Experiencia',
     'nav.bench': 'Benchmark',
+    'nav.blog': 'La letra pequeña',
+    'nav.blog_href': 'letra-pequena/',
 
     // header
     'header.eyebrow': 'Cloud Architect & Technical Lead',
@@ -61,6 +63,11 @@ window.TRANSLATIONS = {
     'ai.bench.title': 'Benchmark de modelos locales',
     'ai.bench.desc': 'Mido modelos de código locales, con Pi como agente, en tareas .NET reales y contra una solución de referencia: qué modelo usar para cada tarea, qué equipo necesita y cuánto tarda.',
     'ai.bench.cta': 'Ver el benchmark →',
+    'ai.articles.href': 'letra-pequena/',
+    'ai.articles.kicker': 'Artículos · serie semanal',
+    'ai.articles.title': 'La letra pequeña',
+    'ai.articles.desc': 'IA en local: lo que los anuncios no cuentan, medido en mi Mac. Cómo funcionan los modelos por dentro, qué motor usar para cada cosa y qué esperar de ellos, con datos.',
+    'ai.articles.cta': 'Leer la serie →',
 
     // capabilities
     'cap.cloud.title': 'Arquitectura Cloud',
@@ -194,6 +201,8 @@ window.TRANSLATIONS = {
     'nav.ai': 'AI',
     'nav.experience': 'Experience',
     'nav.bench': 'Benchmark',
+    'nav.blog': 'The Small Print',
+    'nav.blog_href': 'letra-pequena/en/',
 
     // header
     'header.eyebrow': 'Cloud Architect & Technical Lead',
@@ -233,6 +242,11 @@ window.TRANSLATIONS = {
     'ai.bench.title': 'Local model benchmark',
     'ai.bench.desc': 'I measure local coding models, with Pi as the agent, on real .NET tasks against a reference solution: which model to use for each task, what hardware it needs and how long it takes.',
     'ai.bench.cta': 'See the benchmark →',
+    'ai.articles.href': 'letra-pequena/en/',
+    'ai.articles.kicker': 'Articles · weekly series',
+    'ai.articles.title': 'The Small Print',
+    'ai.articles.desc': 'Local AI: what the announcements leave out, measured on my Mac. How models work inside, which engine to use for what, and what to expect from them, with data.',
+    'ai.articles.cta': 'Read the series →',
 
     // capabilities
     'cap.cloud.title': 'Cloud Architecture',

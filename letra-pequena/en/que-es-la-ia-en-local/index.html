@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What local AI is, and why it is worth it · The Small Print</title>
+<meta name="description" content="An AI model that runs on your own computer, offline and with no quotas. What it gives you compared with a frontier cloud model, what it does not, and why for almost everything you do day to day you do not need the best hammer on the market.">
+<meta name="author" content="Antonio Junquera Criado">
+<link rel="canonical" href="https://tonijc.github.io/letra-pequena/en/que-es-la-ia-en-local/">
+<link rel="alternate" hreflang="es" href="https://tonijc.github.io/letra-pequena/que-es-la-ia-en-local/"><link rel="alternate" hreflang="en" href="https://tonijc.github.io/letra-pequena/en/que-es-la-ia-en-local/"><link rel="alternate" hreflang="x-default" href="https://tonijc.github.io/letra-pequena/que-es-la-ia-en-local/">
+<link rel="alternate" type="application/rss+xml" title="The Small Print · Antonio Junquera Criado" href="https://tonijc.github.io/letra-pequena/en/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What local AI is, and why it is worth it · The Small Print">
+<meta property="og:description" content="An AI model that runs on your own computer, offline and with no quotas. What it gives you compared with a frontier cloud model, what it does not, and why for almost everything you do day to day you do not need the best hammer on the market.">
+<meta property="og:url" content="https://tonijc.github.io/letra-pequena/en/que-es-la-ia-en-local/">
+<meta property="og:image" content="https://tonijc.github.io/letra-pequena/covers/que-es-la-ia-en-local.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap">
+<link rel="stylesheet" href="/letra-pequena/style.css">
+</head>
+<body>
+<header class="site-head">
+<div class="site-top">
+<a class="site-back" href="/?lang=en">← Antonio Junquera Criado · CV</a>
+<nav class="site-nav" aria-label="Sections"><a href="/?lang=en#sobre-mi">About</a><a href="/?lang=en#ia">AI</a><a href="/?lang=en#experiencia">Experience</a><a href="/bench/en/">Benchmark</a><a href="/letra-pequena/en/" aria-current="false">The Small Print</a></nav>
+<div class="lang-toggle" role="group" aria-label="Language"><a href="/letra-pequena/que-es-la-ia-en-local/" hreflang="es" lang="es">ES</a><a href="/letra-pequena/en/que-es-la-ia-en-local/" hreflang="en" lang="en" aria-current="true">EN</a></div>
+</div>
+</header>
+<main>
+<div class="article-layout">
+<aside class="side"><nav class="toc" aria-label="In this article"><p class="side-title">In this article</p><ol><li><a href="#how-that-is-possible">How that is possible</a></li><li><a href="#what-it-gives-you-compared-with-a-frontier-model">What it gives you compared with a frontier model</a></li><li><a href="#the-hammer-and-the-nail">The hammer and the nail</a></li><li><a href="#the-honest-part-where-it-does-show">The honest part: where it does show</a></li><li><a href="#what-you-need-to-start">What you need to start</a></li></ol></nav><nav class="series" aria-label="The series"><p class="side-title">The series</p><ol><li aria-current="page"><a href="../que-es-la-ia-en-local/"><span>00</span>What local AI is, and why it is worth it</a></li></ol></nav></aside>
+<div class="article-main">
+<article class="post">
+<p class="kicker"><a href="../">The Small Print</a> · Part 0 of 6</p>
+<h1>What local AI is, and why it is worth it</h1>
+<p class="meta">By Antonio Junquera Criado · <time datetime="2026-12-08">December 8, 2026</time> · 4 min read</p>
+<p class="lede">An AI model that runs on your own computer, offline and with no quotas. What it gives you compared with a frontier cloud model, what it does not, and why for almost everything you do day to day you do not need the best hammer on the market.</p>
+<img class="cover" src="/letra-pequena/covers/que-es-la-ia-en-local.webp" alt="A huge golden hammer on display in a museum case next to a magnifying glass; beside it, on a wooden table, a plain hammer wired to a laptop has just driven a nail into a board." width="1280" height="704">
+<p>When someone says "I use AI" they almost always mean they open ChatGPT, Claude or Gemini in the browser. That is a <strong>frontier model</strong>: each company's most powerful one, running in its data centers, and you send it every question over the internet.</p>
+<p><strong>Local AI</strong> is the same thing, on your machine. You download the model (a big file, several gigabytes), start it with a program on your computer and talk to it just like ChatGPT. The difference is that nothing leaves your machine.</p>
+<p>This series tells what I have learned doing it for seven months. This chapter is the way in: what it is, what it gives you, what it does not, and why I think it is enough for most people.</p>
+<h2 id="how-that-is-possible">How that is possible</h2>
+<p>Some companies and labs publish their models <strong>with open weights</strong>: you can download them and run them wherever you want. Alibaba's Qwen or Mistral's models are well-known examples. They are not each lab's biggest, but they come in every size, and the mid-sized ones already fit on a laptop with enough memory.</p>
+<p>To use them you need two things:</p>
+<ul>
+<li><strong>The model</strong>, the file with what it has learned.</li>
+<li><strong>An engine</strong>, the program that runs it on your machine: LM Studio, Ollama and others. In part 3 I compare them one by one.</li>
+</ul>
+<h2 id="what-it-gives-you-compared-with-a-frontier-model">What it gives you compared with a frontier model</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Local AI</th><th>Frontier model in the cloud</th></tr></thead>
+<tbody>
+<tr><td>Privacy</td><td data-label="Local AI">Nothing leaves your machine</td><td data-label="Frontier model in the cloud">Your data travels to the provider</td></tr>
+<tr><td>Cost</td><td data-label="Local AI">Free once you have the hardware</td><td data-label="Frontier model in the cloud">Subscription or pay per use</td></tr>
+<tr><td>Limits</td><td data-label="Local AI">None: use it as much as you like</td><td data-label="Frontier model in the cloud">Quotas and usage limits</td></tr>
+<tr><td>Offline</td><td data-label="Local AI">Works on a plane</td><td data-label="Frontier model in the cloud">Needs the internet</td></tr>
+<tr><td>Stability</td><td data-label="Local AI">The model does not change unless you change it</td><td data-label="Frontier model in the cloud">The provider updates or retires it</td></tr>
+<tr><td>Quality on the hardest work</td><td data-label="Local AI">Behind</td><td data-label="Frontier model in the cloud">The best there is</td></tr>
+<tr><td>Getting started</td><td data-label="Local AI">You install and configure it</td><td data-label="Frontier model in the cloud">Open the browser</td></tr>
+</tbody>
+</table></div>
+<p>What matters is the left column: <strong>your data, your cost, your rules.</strong> For a developer working with client code, or for anyone who would rather not send their documents to a third party, that is not a detail.</p>
+<h2 id="the-hammer-and-the-nail">The hammer and the nail</h2>
+<p>Now the question everyone asks: isn't it worse?</p>
+<p>On the hardest work, yes. But look at what people use AI for. A study by OpenAI and several economists analyzed how ChatGPT is really used, from 1.5 million conversations (<a href="https://www.nber.org/papers/w34255" target="_blank" rel="noopener">NBER, 2025</a>):</p>
+<div class="stats"><div class="stat"><strong>80%</strong><span>of conversations are asking for practical guidance, looking up information or writing</span></div><div class="stat"><strong>2 in 3</strong><span>writing requests are improving a text that already exists, not creating a new one</span></div><div class="stat"><strong>4.2%</strong><span>of messages are about programming</span></div></div>
+<p>Summarizing a document, drafting an email, translating, explaining something you do not understand, polishing a text. They are the same tasks people already did two years ago, and for them you do not need the most powerful model on the market.</p>
+<aside class="callout callout-clave"><p class="callout-label">The key idea</p><p><strong>You do not need the best hammer on the market to drive a 25-cent nail.</strong> A bargain-bin hammer will do. The expensive one shows on hard jobs, not on hanging a picture.</p></aside>
+<h2 id="the-honest-part-where-it-does-show">The honest part: where it does show</h2>
+<p>I am not going to tell you local does everything just as well. I use it for coding, which is exactly where the gap shows most, and I have measured it.</p>
+<p>In a blind code review, two judges scored the reference solution, written with a frontier model, 27 and 28 out of 30. The local models I tried scored between 18.5 and 21.5. They worked and passed the tests, but a demanding reviewer found faults in them that it did not find in the reference.</p>
+<p>So the answer has two sides:</p>
+<ul>
+<li><strong>For everyday work</strong> (writing, summarizing, translating, asking), a local model on your machine covers what most people need.</li>
+<li><strong>For demanding work,</strong> like code that has to pass a professional review, the frontier model still makes the difference. And the combination that works best for me is using both: the big one to think, the local one to execute. I cover it in part 1.</li>
+</ul>
+<h2 id="what-you-need-to-start">What you need to start</h2>
+<ul>
+<li><strong>A computer with memory.</strong> It decides which models you can run: the model has to fit in it whole. On an Apple Silicon Mac, memory is shared and used very well; I explain it in part 2.</li>
+<li><strong>An engine</strong> to download and start it. To start without a terminal, LM Studio.</li>
+<li><strong>A willingness to tinker.</strong> Or, better, an assistant to help you set it up: that is what I suggest in part 6.</li>
+</ul>
+<p>From here, the series goes from the general to the specific: what it is good for and what not, how it works inside, which engine to pick, why the same model performs differently depending on how you run it, and how to measure it for real.</p>
+</article>
+<nav class="pager" aria-label="All articles"></nav>
+<p class="all"><a href="../">← All articles</a></p>
+</div>
+</div>
+</main>
+<footer class="foot">
+<p>The data comes from my benchmark and my notes. Written with AI help and reviewed by me. · <a href="../rss/">RSS</a> · <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener">LinkedIn</a></p>
+</footer>
+</body>
+</html>

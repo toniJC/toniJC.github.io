@@ -144,24 +144,24 @@
       background: transparent;
       border: none;
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 1rem;
-      line-height: 1;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      line-height: 1.5;
       cursor: pointer;
-      opacity: 0.55;
-      transition: opacity 0.2s, background 0.2s, transform 0.15s;
+      color: rgba(255, 255, 255, 0.7);
+      transition: color 0.2s, background 0.2s;
       font-family: inherit;
-      color: inherit;
     }
-    .lang-btn:hover { opacity: 0.9; }
+    .lang-btn:hover { color: #1de9b6; }
     .lang-btn:focus-visible {
       outline: 2px solid #1de9b6;
       outline-offset: 2px;
     }
     .lang-btn.is-active {
-      opacity: 1;
-      background: rgba(29, 233, 182, 0.18);
-      transform: scale(1.05);
+      background: #1de9b6;
+      color: #0b2540;
     }
 
     /* Hide toggle in print (parent .header-actions-new is already hidden, this is belt-and-suspenders) */
@@ -291,6 +291,20 @@
     .bench-link-text small { color: rgba(255, 255, 255, 0.75); line-height: 1.5; }
     .bench-link-cta { color: #1de9b6; font-weight: 600; white-space: nowrap; }
     @media (max-width: 640px) { .bench-link { flex-wrap: wrap; } .bench-link-cta { width: 100%; } }
+    .articles-link {
+      display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); margin-top: 14px; overflow: hidden;
+      border-radius: 12px; border: 1px solid #e3e9f0; background: #fff; color: inherit; text-decoration: none;
+      box-shadow: 0 8px 24px -16px rgba(11, 37, 64, 0.45); transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .articles-link:hover { box-shadow: 0 14px 32px -16px rgba(11, 37, 64, 0.6); transform: translateY(-1px); }
+    .articles-link:focus-visible { outline: 2px solid #1d5ea8; outline-offset: 3px; }
+    .articles-link img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 9; background: #0b2540; }
+    .articles-link-text { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px; }
+    .articles-link-kicker { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #5f6b78; }
+    .articles-link-text strong { font-family: 'Bricolage Grotesque', Arial, sans-serif; font-size: 1.35rem; color: #0b2540; }
+    .articles-link-text small { color: #4a5868; line-height: 1.5; }
+    .articles-link-cta { margin-top: auto; padding-top: 6px; color: #1d5ea8; font-weight: 600; }
+    @media (max-width: 640px) { .articles-link { grid-template-columns: 1fr; } }
     .card-list-item small {
       display: block;
       color: #555;
@@ -710,11 +724,12 @@
     .sticky-nav-links a:hover,
     .sticky-nav-links a.active { color: #1de9b6; }
     @media (max-width: 520px) {
-      .header-nav-new { gap: 12px; }
+      .header-top { flex-wrap: wrap; justify-content: flex-end; row-gap: 12px; }
+      .header-nav-new { order: 2; width: 100%; flex-wrap: wrap; gap: 8px 14px; }
       .header-nav-new a { font-size: 0.68rem; letter-spacing: 0.8px; white-space: nowrap; }
       .sticky-nav-inner { padding: 13px 18px; }
       .sticky-nav-name { display: none; }
-      .sticky-nav-links { gap: 14px; }
+      .sticky-nav-links { flex-wrap: wrap; gap: 6px 14px; }
       .sticky-nav-links a { font-size: 0.68rem; letter-spacing: 0.8px; white-space: nowrap; }
     }
 
@@ -868,13 +883,14 @@
           <a href="#ia" data-i18n="nav.ai">IA</a>
           <a href="#experiencia" data-i18n="nav.experience">Experiencia</a>
           <a href="bench/" data-i18n="nav.bench">Benchmark</a>
+          <a href="letra-pequena/" data-i18n="nav.blog" data-i18n-href="nav.blog_href">La letra pequeña</a>
         </nav>
         <div class="lang-toggle" role="group" aria-label="Language / Idioma">
           <button type="button" class="lang-btn" data-lang="es" aria-pressed="true" aria-label="Cambiar a español">
-            <span aria-hidden="true">🇪🇸</span>
+            ES
           </button>
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" aria-label="Switch to English">
-            <span aria-hidden="true">🇬🇧</span>
+            EN
           </button>
         </div>
       </div>
@@ -911,6 +927,7 @@
         <a href="#ia" data-i18n="nav.ai">IA</a>
         <a href="#experiencia" data-i18n="nav.experience">Experiencia</a>
         <a href="bench/" data-i18n="nav.bench">Benchmark</a>
+        <a href="letra-pequena/" data-i18n="nav.blog" data-i18n-href="nav.blog_href">La letra pequeña</a>
       </div>
     </div>
   </div>
@@ -973,6 +990,15 @@
           <small data-i18n="ai.bench.desc">Mido modelos de código locales, con Pi como agente, en tareas .NET reales y contra una solución de referencia: qué modelo usar para cada tarea, qué equipo necesita y cuánto tarda.</small>
         </span>
         <span class="bench-link-cta" data-i18n="ai.bench.cta">Ver el benchmark →</span>
+      </a>
+      <a class="articles-link" href="letra-pequena/" data-i18n-href="ai.articles.href">
+        <img src="letra-pequena/covers/que-es-la-ia-en-local-640.webp" alt="" width="1280" height="704" loading="lazy">
+        <span class="articles-link-text">
+          <small class="articles-link-kicker" data-i18n="ai.articles.kicker">Artículos · serie semanal</small>
+          <strong data-i18n="ai.articles.title">La letra pequeña</strong>
+          <small data-i18n="ai.articles.desc">IA en local: lo que los anuncios no cuentan, medido en mi Mac. Cómo funcionan los modelos por dentro, qué motor usar para cada cosa y qué esperar de ellos, con datos.</small>
+          <span class="articles-link-cta" data-i18n="ai.articles.cta">Leer la serie →</span>
+        </span>
       </a>
     </section>
 
@@ -1315,7 +1341,13 @@
           if (dict[key] != null) el.setAttribute('aria-label', dict[key]);
         });
 
-        // 4. Meta tags (2 hardcoded)
+        // 4. href attributes (links whose target depends on the language)
+        document.querySelectorAll('[data-i18n-href]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n-href');
+          if (dict[key] != null) el.setAttribute('href', dict[key]);
+        });
+
+        // 5. Meta tags (2 hardcoded)
         var metaDesc = document.querySelector('meta[name="description"]');
         if (metaDesc && dict['meta.description'] != null) {
           metaDesc.setAttribute('content', dict['meta.description']);
@@ -1325,10 +1357,10 @@
           ogDesc.setAttribute('content', dict['meta.og_description']);
         }
 
-        // 5. <html lang>
+        // 6. <html lang>
         document.documentElement.lang = lang;
 
-        // 6. Toggle button active state
+        // 7. Toggle button active state
         document.querySelectorAll('.lang-btn').forEach(function (btn) {
           btn.classList.toggle('is-active', btn.dataset.lang === lang);
           btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
@@ -1341,12 +1373,20 @@
         applyLocale(lang);
       }
 
+      // Read before the page tidies its URL: a link like /?lang=en#ia opens the CV in English.
+      var ASKED_LANG = new URLSearchParams(location.search).get('lang');
+
       function initI18n() {
         var stored = DEFAULT_LANG;
         try {
           var v = localStorage.getItem(STORAGE_KEY);
           if (v && SUPPORTED.indexOf(v) !== -1) stored = v;
         } catch (_) { /* private mode */ }
+        var asked = ASKED_LANG;
+        if (asked && SUPPORTED.indexOf(asked) !== -1) {
+          stored = asked;
+          try { localStorage.setItem(STORAGE_KEY, asked); } catch (_) { /* private mode */ }
+        }
 
         applyLocale(stored);
 
@@ -1421,10 +1461,12 @@
       revealObserver.observe(el);
     });
 
-    // Clear hash on load and restore from top
+    // Clear hash and query on load and start from the top, unless a link from another page asked for a section
+    const askedSection = /^#[\w-]+$/.test(window.location.hash) ? document.querySelector(window.location.hash) : null;
     history.scrollRestoration = 'manual';
-    if (window.location.hash) history.replaceState(null, '', window.location.pathname);
+    if (window.location.hash || window.location.search) history.replaceState(null, '', window.location.pathname);
     window.scrollTo(0, 0);
+    if (askedSection) window.addEventListener('load', () => askedSection.scrollIntoView());
 
     // Smooth scroll — todos los navs, sin tocar la URL
     document.querySelectorAll('.header-nav-new a[href^="#"], .sticky-nav-links a[href^="#"]').forEach(a => {
