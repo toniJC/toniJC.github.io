@@ -26,7 +26,7 @@ SECTION = "letra-pequena"
 
 TEXT = {
     "es": {
-        "blog": "La letra pequeña", "cv": "CV", "bench": "Benchmark", "switch": "English", "switch_lang": "en",
+        "blog": "La letra pequeña", "cv": "CV", "bench": "Benchmark", "switch_lang": "en", "nav": "Secciones", "lang_group": "Idioma",
         "kicker": "IA en local, con datos",
         "lede": ("IA en local: lo que los anuncios no cuentan, medido en mi Mac. Cómo funcionan los modelos por "
                  "dentro, qué motor usar para cada cosa y qué esperar de ellos, con números de tareas .NET reales y "
@@ -41,7 +41,7 @@ TEXT = {
                    "octubre", "noviembre", "diciembre"),
     },
     "en": {
-        "blog": "The Small Print", "cv": "CV", "bench": "Benchmark", "switch": "Español", "switch_lang": "es",
+        "blog": "The Small Print", "cv": "CV", "bench": "Benchmark", "switch_lang": "es", "nav": "Sections", "lang_group": "Language",
         "kicker": "Local AI, with data",
         "lede": ("Local AI: what the announcements leave out, measured on my Mac. How models work inside, which "
                  "engine to use for what, and what to expect from them, with numbers from real .NET tasks rather "
@@ -388,7 +388,9 @@ def page(lang, title, description, canonical, alternates, body, root, og_type="w
     relative path from the page to the section root."""
     t = TEXT[lang]
     links = "".join(f'<link rel="alternate" hreflang="{code}" href="{href}">' for code, href in alternates.items())
-    other = t["switch_lang"]
+    toggle = "".join(
+        f'<a href="{alternates[code].replace(SITE, "")}" hreflang="{code}" lang="{code}"'
+        f'{" aria-current=" + chr(34) + "true" + chr(34) if code == lang else ""}>{code.upper()}</a>' for code in LANGS)
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -413,15 +415,14 @@ def page(lang, title, description, canonical, alternates, body, root, og_type="w
 <link rel="stylesheet" href="/{SECTION}/style.css">
 </head>
 <body>
-<header class="bar">
-<div class="bar-inner">
-<a class="bar-name" href="/">{AUTHOR}</a>
-<nav aria-label="{e(t['blog'])}">
-<a href="/">{t['cv']}</a>
+<header class="site-head">
+<div class="site-top">
+<a class="site-back" href="/">← {AUTHOR} · {t['cv']}</a>
+<nav class="site-nav" aria-label="{e(t['nav'])}">
 <a href="{base(lang)}" aria-current="{'page' if og_type == 'website' else 'false'}">{t['blog']}</a>
 <a href="/bench/{'' if lang == 'es' else 'en/'}">{t['bench']}</a>
-<a href="{alternates[other].replace(SITE, "")}" hreflang="{other}" lang="{other}">{t['switch']}</a>
 </nav>
+<div class="lang-toggle" role="group" aria-label="{e(t['lang_group'])}">{toggle}</div>
 </div>
 </header>
 <main>
@@ -587,14 +588,22 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.7 'DM Sans', Arial, sans-serif; }
 a { color: var(--brand); text-underline-offset: 3px; }
 a:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 2px; }
-.bar { background: linear-gradient(140deg, #060f1f 0%, #0b2540 50%, #072e28 100%); color: #fff; }
-.bar-inner { max-width: 1160px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 8px 24px;
-  align-items: center; justify-content: space-between; }
-.bar a { color: rgba(255, 255, 255, 0.72); text-decoration: none; }
-.bar a:hover, .bar nav a[aria-current="page"] { color: #1de9b6; }
-.bar .bar-name { color: #fff; font: 800 1.05rem/1.2 'Bricolage Grotesque', Arial, sans-serif; letter-spacing: -0.01em; }
-.bar a:focus-visible { outline-color: #fff; }
-.bar nav { display: flex; flex-wrap: wrap; gap: 4px 18px; font-weight: 500; }
+.site-head { background: linear-gradient(140deg, #060f1f 0%, #0b2540 50%, #072e28 100%); color: #fff; }
+.site-top { max-width: 1160px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center;
+  gap: 14px 28px; }
+.site-back { color: rgba(255, 255, 255, 0.72); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+.site-nav { display: flex; gap: 26px; margin-left: auto; }
+.site-nav a { color: rgba(255, 255, 255, 0.6); text-decoration: none; font-size: 0.78rem; font-weight: 500;
+  letter-spacing: 1.8px; text-transform: uppercase; padding: 4px 0; border-bottom: 2px solid transparent; }
+.site-back:hover, .site-nav a:hover { color: #1de9b6; }
+.site-nav a[aria-current="page"] { color: #1de9b6; border-bottom-color: #1de9b6; }
+.lang-toggle { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); }
+.lang-toggle a { padding: 3px 10px; border-radius: 999px; color: rgba(255, 255, 255, 0.7); text-decoration: none;
+  font-size: 0.74rem; font-weight: 700; letter-spacing: 1px; }
+.lang-toggle a[aria-current="true"] { background: #1de9b6; color: #0b2540; }
+.site-head a:focus-visible { outline-color: #fff; }
+@media (max-width: 720px) { .site-top { padding: 14px 18px; } .site-nav { margin-left: 0; width: 100%; order: 3; gap: 20px; } }
 main { max-width: 1160px; margin: 0 auto; padding: 48px 24px 24px; }
 h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', Arial, sans-serif; color: var(--navy); letter-spacing: -0.02em;
   line-height: 1.15; text-wrap: balance; }

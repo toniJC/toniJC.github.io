@@ -328,6 +328,16 @@ class BuildTests(unittest.TestCase):
         self.assertIn('href="../tres/#datos"', self.read("letra-pequena", "uno", "index.html"))
         self.assertIn("Tercero", self.read("letra-pequena", "index.html"))
 
+    def test_the_header_matches_the_benchmark_header(self):
+        es, en = self.read("letra-pequena", "uno", "index.html"), self.read("letra-pequena", "en", "index.html")
+        self.assertIn('<a class="site-back" href="/">← Antonio Junquera Criado · CV</a>', es)
+        self.assertIn('<a href="/letra-pequena/" aria-current="false">La letra pequeña</a>', es)
+        self.assertIn('<a href="/letra-pequena/en/" aria-current="page">The Small Print</a>', en)
+        self.assertIn('<a href="/bench/en/">Benchmark</a>', en)
+        self.assertIn('<div class="lang-toggle" role="group" aria-label="Idioma"><a href="/letra-pequena/uno/" '
+                      'hreflang="es" lang="es" aria-current="true">ES</a><a href="/letra-pequena/en/uno/" '
+                      'hreflang="en" lang="en">EN</a></div>', es)
+
     def test_a_removed_post_disappears(self):
         os.remove(os.path.join(self.src, "dos.es.md"))
         os.remove(os.path.join(self.src, "dos.en.md"))

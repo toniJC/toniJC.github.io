@@ -144,24 +144,24 @@
       background: transparent;
       border: none;
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 1rem;
-      line-height: 1;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      line-height: 1.5;
       cursor: pointer;
-      opacity: 0.55;
-      transition: opacity 0.2s, background 0.2s, transform 0.15s;
+      color: rgba(255, 255, 255, 0.7);
+      transition: color 0.2s, background 0.2s;
       font-family: inherit;
-      color: inherit;
     }
-    .lang-btn:hover { opacity: 0.9; }
+    .lang-btn:hover { color: #1de9b6; }
     .lang-btn:focus-visible {
       outline: 2px solid #1de9b6;
       outline-offset: 2px;
     }
     .lang-btn.is-active {
-      opacity: 1;
-      background: rgba(29, 233, 182, 0.18);
-      transform: scale(1.05);
+      background: #1de9b6;
+      color: #0b2540;
     }
 
     /* Hide toggle in print (parent .header-actions-new is already hidden, this is belt-and-suspenders) */
@@ -724,11 +724,12 @@
     .sticky-nav-links a:hover,
     .sticky-nav-links a.active { color: #1de9b6; }
     @media (max-width: 520px) {
-      .header-nav-new { gap: 12px; }
+      .header-top { flex-wrap: wrap; justify-content: flex-end; row-gap: 12px; }
+      .header-nav-new { order: 2; width: 100%; flex-wrap: wrap; gap: 8px 14px; }
       .header-nav-new a { font-size: 0.68rem; letter-spacing: 0.8px; white-space: nowrap; }
       .sticky-nav-inner { padding: 13px 18px; }
       .sticky-nav-name { display: none; }
-      .sticky-nav-links { gap: 14px; }
+      .sticky-nav-links { flex-wrap: wrap; gap: 6px 14px; }
       .sticky-nav-links a { font-size: 0.68rem; letter-spacing: 0.8px; white-space: nowrap; }
     }
 
@@ -886,10 +887,10 @@
         </nav>
         <div class="lang-toggle" role="group" aria-label="Language / Idioma">
           <button type="button" class="lang-btn" data-lang="es" aria-pressed="true" aria-label="Cambiar a español">
-            <span aria-hidden="true">🇪🇸</span>
+            ES
           </button>
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" aria-label="Switch to English">
-            <span aria-hidden="true">🇬🇧</span>
+            EN
           </button>
         </div>
       </div>
@@ -926,6 +927,7 @@
         <a href="#ia" data-i18n="nav.ai">IA</a>
         <a href="#experiencia" data-i18n="nav.experience">Experiencia</a>
         <a href="bench/" data-i18n="nav.bench">Benchmark</a>
+        <a href="letra-pequena/" data-i18n="nav.blog" data-i18n-href="nav.blog_href">La letra pequeña</a>
       </div>
     </div>
   </div>
