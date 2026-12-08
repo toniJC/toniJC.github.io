@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA en local: para qué sirve y para qué no · Blog</title>
+<meta name="description" content="Siete meses programando con modelos que corren en mi propio Mac. Lo que funciona de verdad, lo que no, y por qué la pregunta no es «¿local o nube?».">
+<meta name="author" content="Antonio Junquera Criado">
+<link rel="canonical" href="https://tonijc.github.io/blog/ia-local-para-que-sirve/">
+<link rel="alternate" hreflang="es" href="https://tonijc.github.io/blog/ia-local-para-que-sirve/"><link rel="alternate" hreflang="en" href="https://tonijc.github.io/blog/en/ia-local-para-que-sirve/"><link rel="alternate" hreflang="x-default" href="https://tonijc.github.io/blog/ia-local-para-que-sirve/">
+<link rel="alternate" type="application/rss+xml" title="Blog · Antonio Junquera Criado" href="https://tonijc.github.io/blog/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="IA en local: para qué sirve y para qué no · Blog">
+<meta property="og:description" content="Siete meses programando con modelos que corren en mi propio Mac. Lo que funciona de verdad, lo que no, y por qué la pregunta no es «¿local o nube?».">
+<meta property="og:url" content="https://tonijc.github.io/blog/ia-local-para-que-sirve/">
+<meta property="og:image" content="https://tonijc.github.io/images/principal.jpeg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap">
+<link rel="stylesheet" href="/blog/style.css">
+</head>
+<body>
+<header class="bar">
+<div class="bar-inner">
+<a class="bar-name" href="/">Antonio Junquera Criado</a>
+<nav aria-label="Blog">
+<a href="/">CV</a>
+<a href="/blog/" aria-current="false">Blog</a>
+<a href="/bench/">Benchmark</a>
+<a href="/blog/en/ia-local-para-que-sirve/" hreflang="en" lang="en">English</a>
+</nav>
+</div>
+</header>
+<main>
+<article class="post">
+<p class="kicker"><a href="../">Blog</a> · Parte 1 de 5</p>
+<h1>IA en local: para qué sirve y para qué no</h1>
+<p class="meta">Por Antonio Junquera Criado · <time datetime="2026-12-08">8 de diciembre de 2026</time> · 5 min de lectura</p>
+<p class="lede">Siete meses programando con modelos que corren en mi propio Mac. Lo que funciona de verdad, lo que no, y por qué la pregunta no es «¿local o nube?».</p>
+<p>En mayo de 2026 me propuse algo concreto: trabajar con un agente de código sin mandar una sola línea a la nube. Ni API key de Anthropic, ni de OpenAI. Todo en un Mac con M5 Max y 128 GB de memoria unificada.</p>
+<p>Siete meses después, el agente que uso a diario corre en local, tengo un <a href="/bench/">benchmark con tareas .NET reales</a> y una lista larga de cosas que me habría gustado saber al principio. Esta serie es esa lista, ordenada.</p>
+<p>Empiezo por la pregunta que más me hacen: ¿merece la pena?</p>
+<h2 id="la-respuesta-corta">La respuesta corta</h2>
+<p>Depende de para qué. Y no es una forma de escurrir el bulto: después de medirlo, tengo una idea bastante clara de dónde rinde un modelo local y dónde no.</p>
+<h2 id="para-que-si-sirve">Para qué sí sirve</h2>
+<p><strong>Para trabajo agéntico real, no solo para chatear.</strong> La primera sesión seria con un modelo local que me convenció hizo una tarea de verdad: subagentes, llamadas a herramientas encadenadas, seis commits, y ningún error del proveedor en 53 turnos. Extrajo una función y actualizó los comentarios en lugar de hacer un buscar-y-reemplazar a lo bruto. Mejor de lo que esperaba de un modelo local.</p>
+<p><strong>Para tareas cerradas y bien acotadas.</strong> En mi benchmark, la mayoría de los modelos locales aprueban los tests ocultos al 99 % y se quedan a unos 10 puntos de una solución de referencia escrita con un modelo frontera. Es decir: funcionan, pero alguien tiene que revisar lo que entregan. Más sobre esto en <a href="../como-construi-un-bench-honesto/">la parte 5</a>.</p>
+<p><strong>Para privacidad sin negociar.</strong> Cuando el código no puede salir de la máquina (un cliente, un sector regulado, un repositorio que no es tuyo), local no es una preferencia, es la única opción. Y es una opción que hoy funciona.</p>
+<p><strong>Para no depender de nadie.</strong> Sin cuotas, sin cambios de precio, sin un proveedor que decide retirar el modelo con el que tenías el flujo afinado. El modelo que funciona hoy seguirá funcionando igual dentro de un año.</p>
+<p><strong>Para aprender cómo funciona esto por dentro.</strong> Esto no lo esperaba. Cuando el modelo corre en tu máquina, cada problema te obliga a entender algo: por qué se queda sin memoria a 110.000 tokens, por qué un modelo de 27 mil millones de parámetros va más lento que uno de 35, por qué el mismo modelo da resultados distintos en dos motores. Ese conocimiento te sirve también cuando vuelves a la nube.</p>
+<h2 id="para-que-no-sirve-todavia">Para qué no sirve (todavía)</h2>
+<p><strong>Para igualar la calidad de un modelo frontera.</strong> En una revisión a ciegas que hice en noviembre, dos jueces puntuaron el código de referencia con 27 y 28 sobre 30. Los modelos locales se quedaron entre 18,5 y 21,5. La conclusión que apunté ese día sigue en pie: ningún modelo local llega al nivel del original, y la calidad de código requiere revisión, humana o de un juez, sea cual sea el modelo.</p>
+<p><strong>Para contextos enormes en el motor equivocado.</strong> Con uno de los motores que probé, las sesiones largas de agente se caían a partir de unos 110.000 tokens: el pico de memoria llegó a 206 GB en una máquina de 128. El mismo modelo en otro motor aguanta 147.000 tokens sin despeinarse. El motor importa tanto como el modelo; lo cuento en <a href="../motores-de-inferencia-en-mac/">la parte 3</a>.</p>
+<p><strong>Para modelos gigantes.</strong> Con 128 GB se quedan fuera los modelos de cientos de miles de millones de parámetros. Y la trampa clásica es meterlos a la fuerza con cuantizaciones de 1 o 2 bits: rinden peor que un modelo mediano bien cuantizado. Lo que cuenta es parámetros por bits reales, no el número grande del nombre.</p>
+<p><strong>Para modelos que piensan sin freno.</strong> El razonamiento es una espada de doble filo. En mis sesiones, el 73 % de lo que generan los modelos es razonamiento, no respuesta. Y cuando un modelo entra en un bucle de pensamiento, no sale: la variante MLX de Qwen 4 agotó pensando el límite de 32.768 tokens de salida en dos de sus tres ejecuciones, sin escribir una línea de código.</p>
+<h2 id="la-pregunta-correcta">La pregunta correcta</h2>
+<p>La pregunta no es «¿local o nube?». Es: <strong>¿qué parte de mi trabajo puede hacer un modelo local con la calidad que necesito, y qué me cuesta revisarlo?</strong></p>
+<p>Mi respuesta, hoy:</p>
+<ul>
+<li><strong>Implementar algo bien especificado</strong> en un proyecto con convenciones claras: local, con revisión.</li>
+<li><strong>Arreglar fallos de comportamiento</strong> con tests que los detecten: local.</li>
+<li><strong>Detectar problemas de calidad sutiles</strong> (duplicación, un comentario que miente, un nombre que rompe las convenciones): aquí los locales flojean, y lo he medido.</li>
+<li><strong>Planificar la arquitectura</strong> de algo nuevo: el mejor local acierta, pero la mayoría se deja decisiones críticas. Para esto sigo prefiriendo un modelo frontera, y luego dejo que el local implemente el plan.</li>
+</ul>
+<p>Ese último punto es, de hecho, la combinación que mejor me funciona: un modelo grande en la nube para pensar, uno local para ejecutar. Con un buen plan delante, los modelos locales se salen menos del camino: en mi benchmark, Swift-Inkling 2 Mini pasa de un 2 a un 4 sobre 4 en minimalidad cuando sigue el plan.</p>
+<h2 id="lo-que-viene-en-la-serie">Lo que viene en la serie</h2>
+<ol>
+<li>Esto que acabas de leer.</li>
+<li><a href="../como-funciona-un-modelo-local/">Cómo funciona un modelo local por dentro</a>: pesos, cuantización, contexto y por qué la memoria se va donde se va.</li>
+<li><a href="../motores-de-inferencia-en-mac/">Motores de inferencia en Mac</a>: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash y MTPLX. Qué es cada uno y cuándo usarlo.</li>
+<li><a href="../mismo-modelo-distinto-resultado/">Mismo modelo, distinto resultado</a>: por qué dos modelos que «parecen el mismo» rinden distinto.</li>
+<li><a href="../como-construi-un-bench-honesto/">Cómo construí un benchmark honesto</a>: tests ocultos, juez a ciegas y por qué una lista de tareas en HTML no te dice nada.</li>
+</ol>
+<p>Todo lo que cuento sale de mis notas y de mediciones propias, con fecha. Si algo es una cifra del fabricante, lo digo.</p>
+</article>
+<nav class="pager" aria-label="Todos los artículos"><a class="next" href="../como-funciona-un-modelo-local/"><small>Siguiente</small>Cómo funciona un modelo local por dentro</a></nav>
+<p class="all"><a href="../">← Todos los artículos</a></p>
+</main>
+<footer class="foot">
+<p>Escrito por una persona; los datos salen del benchmark y de mis notas. · <a href="../feed.xml">RSS</a> · <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener">LinkedIn</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same model, different result: fine-tunes, quantization and adapters · Blog</title>
+<meta name="description" content="My benchmark has models that &quot;look the same&quot; and do not perform the same. What really changes between them, with the measured data.">
+<meta name="author" content="Antonio Junquera Criado">
+<link rel="canonical" href="https://tonijc.github.io/blog/en/mismo-modelo-distinto-resultado/">
+<link rel="alternate" hreflang="es" href="https://tonijc.github.io/blog/mismo-modelo-distinto-resultado/"><link rel="alternate" hreflang="en" href="https://tonijc.github.io/blog/en/mismo-modelo-distinto-resultado/"><link rel="alternate" hreflang="x-default" href="https://tonijc.github.io/blog/mismo-modelo-distinto-resultado/">
+<link rel="alternate" type="application/rss+xml" title="Blog · Antonio Junquera Criado" href="https://tonijc.github.io/blog/en/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Same model, different result: fine-tunes, quantization and adapters · Blog">
+<meta property="og:description" content="My benchmark has models that &quot;look the same&quot; and do not perform the same. What really changes between them, with the measured data.">
+<meta property="og:url" content="https://tonijc.github.io/blog/en/mismo-modelo-distinto-resultado/">
+<meta property="og:image" content="https://tonijc.github.io/images/principal.jpeg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap">
+<link rel="stylesheet" href="/blog/style.css">
+</head>
+<body>
+<header class="bar">
+<div class="bar-inner">
+<a class="bar-name" href="/">Antonio Junquera Criado</a>
+<nav aria-label="Blog">
+<a href="/">CV</a>
+<a href="/blog/en/" aria-current="false">Blog</a>
+<a href="/bench/en/">Benchmark</a>
+<a href="/blog/mismo-modelo-distinto-resultado/" hreflang="es" lang="es">Español</a>
+</nav>
+</div>
+</header>
+<main>
+<article class="post">
+<p class="kicker"><a href="../">Blog</a> · Part 4 of 5</p>
+<h1>Same model, different result: fine-tunes, quantization and adapters</h1>
+<p class="meta">By Antonio Junquera Criado · <time datetime="2026-12-08">December 8, 2026</time> · 4 min read</p>
+<p class="lede">My benchmark has models that &quot;look the same&quot; and do not perform the same. What really changes between them, with the measured data.</p>
+<p>When I published the results of <a href="/bench/en/">my benchmark</a>, the question I got most was: "Aren't Inkling 2 Mini and Swift-Inkling 2 Mini the same model?". And another: "Why are there three Qwen 4 35B-A3B?".</p>
+<p>Good question, because the answer explains something almost nobody tells you: <strong>a model is not a name</strong>. It is specific weights, in a specific format, served in a specific way. Change any of the three and the result changes.</p>
+<p>First, an important clarification. <strong>The engine does not change in my benchmark</strong>: all 117 runs use <a href="../motores-de-inferencia-en-mac/">Splash</a>, with the same agent and the same machine. What changes between these models is the model itself. That is why the comparison is clean.</p>
+<h2 id="case-1-the-fine-tune-that-keeps-the-quality-and-changes-the-speed">Case 1: the fine-tune that keeps the quality and changes the speed</h2>
+<p><strong>Inkling 2 Mini</strong> and <strong>Swift-Inkling 2 Mini</strong> share an architecture: the same 24 layers, the same mixture of experts, the same KV cache per token. The difference is that Swift-Inkling is a <strong>reinforcement-learning fine-tune</strong> of Inkling, made to think less without losing quality. Its author claims the same score on a coding benchmark with 30% fewer tokens. That is the vendor's claim; this is what I measured, across the five tasks with three repetitions each:</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th class="num">Inkling 2 Mini</th><th class="num">Swift-Inkling 2 Mini</th></tr></thead>
+<tbody>
+<tr><td>Closeness to the reference</td><td class="num">90%</td><td class="num">90%</td></tr>
+<tr><td>Hidden tests</td><td class="num">99%</td><td class="num">99%</td></tr>
+<tr><td>Faults fixed</td><td class="num">77%</td><td class="num">78%</td></tr>
+<tr><td>Median time per task</td><td class="num">14.1 min</td><td class="num">6.1 min</td></tr>
+<tr><td>Output speed</td><td class="num">97 tok/s</td><td class="num">118 tok/s</td></tr>
+<tr><td>Verdict as architect (plan)</td><td class="num">not fit</td><td class="num">thorough review</td></tr>
+</tbody>
+</table></div>
+<p><strong>Same quality, less than half the time.</strong> The fine-tune does exactly what it promises: the model reaches the same solution with fewer detours. And as a planner it moves up one step.</p>
+<p>What the fine-tune does <strong>not</strong> change is its blind spot. In the fault-fixing task, Swift-Inkling fixes the behavior faults and always leaves the same three quality ones: duplicated code, a comment that lies, and a method whose name breaks the conventions. Always the same three, in all three repetitions. It is a trait of the base model, and the tuning does not touch it.</p>
+<h2 id="case-2-the-same-model-in-another-format">Case 2: the same model in another format</h2>
+<p><strong>Qwen 4 35B-A3B</strong> appears in two formats: a GGUF and a 4-bit MLX conversion. Same source weights, different conversion. On paper they should perform alike. I compare only the task both did, implementing a new feature in an existing .NET API, with three repetitions each:</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th class="num">GGUF</th><th class="num">MLX 4-bit</th></tr></thead>
+<tbody>
+<tr><td>Closeness to the reference</td><td class="num">94%</td><td class="num">67%</td></tr>
+<tr><td>Hidden tests</td><td class="num">100%</td><td class="num">49%</td></tr>
+<tr><td>Structural checks</td><td class="num">98%</td><td class="num">71%</td></tr>
+<tr><td>Output speed</td><td class="num">184 tok/s</td><td class="num">254 tok/s</td></tr>
+</tbody>
+</table></div>
+<p>The MLX version generates faster, but gets lost along the way. Adding up its runs and those of the case 3 variant, <strong>5 of 6 got stuck thinking</strong> until they used up the 32,768-token output limit without finishing the code. The GGUF, with the same prompt on the same engine, finished.</p>
+<p>Why? The honest answer is that I have not isolated it. The two conversions are not identical: they describe the model differently (the MLX one splits off the multi-token prediction layer), and MLX's 4-bit quantization is not a GGUF's "K" quantization (I explain it in <a href="../como-funciona-un-modelo-local/">part 2</a>). Any of those differences can be enough for a model that reasons a lot to lose the thread. What I can state is the result: <strong>same name, same engine, a different model in practice.</strong></p>
+<h2 id="case-3-the-adapter-that-promised-more-and-gave-less">Case 3: the adapter that promised more and gave less</h2>
+<p>The third variant, <strong>Qwen 4 "looped"</strong>, adds an adapter to the MLX version that repeats a block of layers three times, the idea being to "think deeper without more parameters". It costs more memory per token (38 KB of KV cache versus 22) and promised better answers with fewer tokens.</p>
+<p>In my benchmark: <strong>34% closeness and 0% hidden tests.</strong> It did not deliver a working solution in any of its three runs. Under the benchmark's fixed rules, not fit, same as the MLX version.</p>
+<p>That does not mean the technique is useless. It means this adapter, on this conversion, in long agent tasks, does not work. And that a "better with less" announcement has to be measured on your case before you believe it.</p>
+<h2 id="what-i-take-away">What I take away</h2>
+<ol>
+<li><strong>A model name is not enough.</strong> To know what you are using you need the weights (base or tuned), the format and quantization (GGUF Q4_K_M, MLX 4-bit…) and the add-ons (adapters, drafts).</li>
+<li><strong>A fine-tune can be the best shortcut.</strong> Swift-Inkling is not smarter than Inkling; it is just as smart and more direct. In an agent, that is half the time.</li>
+<li><strong>Changing format is not neutral.</strong> Before swapping a GGUF for an MLX "because it is faster", check that it still finishes the tasks. Tokens per second are worth nothing if the model does not finish.</li>
+<li><strong>Promises get measured.</strong> The fine-tune promised to think less and the adapter to think better. Only the first delivered in my case.</li>
+</ol>
+<p>All the data is in the <a href="/bench/en/">benchmark</a>, with every run, its transcript and its review.</p>
+</article>
+<nav class="pager" aria-label="All articles"><a class="prev" href="../motores-de-inferencia-en-mac/"><small>Previous</small>Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX</a><a class="next" href="../como-construi-un-bench-honesto/"><small>Next</small>How I built an honest benchmark for coding models</a></nav>
+<p class="all"><a href="../">← All articles</a></p>
+</main>
+<footer class="foot">
+<p>Written by a person; the data comes from the benchmark and my notes. · <a href="../feed.xml">RSS</a> · <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener">LinkedIn</a></p>
+</footer>
+</body>
+</html>

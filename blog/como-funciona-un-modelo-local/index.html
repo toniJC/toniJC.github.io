@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo funciona un modelo local por dentro · Blog</title>
+<meta name="description" content="Pesos, cuantización, contexto y caché KV, memoria unificada y decodificación especulativa. Los cinco conceptos que explican casi todos los problemas que vas a tener.">
+<meta name="author" content="Antonio Junquera Criado">
+<link rel="canonical" href="https://tonijc.github.io/blog/como-funciona-un-modelo-local/">
+<link rel="alternate" hreflang="es" href="https://tonijc.github.io/blog/como-funciona-un-modelo-local/"><link rel="alternate" hreflang="en" href="https://tonijc.github.io/blog/en/como-funciona-un-modelo-local/"><link rel="alternate" hreflang="x-default" href="https://tonijc.github.io/blog/como-funciona-un-modelo-local/">
+<link rel="alternate" type="application/rss+xml" title="Blog · Antonio Junquera Criado" href="https://tonijc.github.io/blog/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cómo funciona un modelo local por dentro · Blog">
+<meta property="og:description" content="Pesos, cuantización, contexto y caché KV, memoria unificada y decodificación especulativa. Los cinco conceptos que explican casi todos los problemas que vas a tener.">
+<meta property="og:url" content="https://tonijc.github.io/blog/como-funciona-un-modelo-local/">
+<meta property="og:image" content="https://tonijc.github.io/images/principal.jpeg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap">
+<link rel="stylesheet" href="/blog/style.css">
+</head>
+<body>
+<header class="bar">
+<div class="bar-inner">
+<a class="bar-name" href="/">Antonio Junquera Criado</a>
+<nav aria-label="Blog">
+<a href="/">CV</a>
+<a href="/blog/" aria-current="false">Blog</a>
+<a href="/bench/">Benchmark</a>
+<a href="/blog/en/como-funciona-un-modelo-local/" hreflang="en" lang="en">English</a>
+</nav>
+</div>
+</header>
+<main>
+<article class="post">
+<p class="kicker"><a href="../">Blog</a> · Parte 2 de 5</p>
+<h1>Cómo funciona un modelo local por dentro</h1>
+<p class="meta">Por Antonio Junquera Criado · <time datetime="2026-12-08">8 de diciembre de 2026</time> · 6 min de lectura</p>
+<p class="lede">Pesos, cuantización, contexto y caché KV, memoria unificada y decodificación especulativa. Los cinco conceptos que explican casi todos los problemas que vas a tener.</p>
+<p>Cuando empecé, pensaba que ejecutar un modelo en local era descargar un fichero y pulsar «play». Luego vinieron los cuelgues por memoria, las velocidades que no cuadraban y un modelo de 27 mil millones de parámetros que iba la mitad de rápido que uno de 35.</p>
+<p>Todo eso se explica con cinco conceptos. No hace falta saber matemáticas; hace falta saber dónde se va la memoria y dónde se va el tiempo.</p>
+<h2 id="1-los-pesos-el-modelo-es-un-fichero-muy-grande">1. Los pesos: el modelo es un fichero muy grande</h2>
+<p>Un modelo es, en esencia, una lista enorme de números (los pesos o parámetros). «27B» significa 27 mil millones de ellos. Para generar cada palabra, el motor tiene que leer una buena parte de esos números de memoria.</p>
+<p>De ahí sale la primera regla: <strong>la velocidad de un modelo local depende sobre todo de cuántos bytes tiene que leer por token</strong>, no de lo «listo» que sea.</p>
+<p>Y aquí aparece la diferencia que más me costó entender: <strong>modelos densos frente a mezcla de expertos (MoE)</strong>.</p>
+<ul>
+<li>Un modelo <strong>denso</strong> de 27B usa sus 27 mil millones de parámetros para cada token.</li>
+<li>Un modelo <strong>MoE</strong> como Qwen 4 35B-A3B tiene 35 mil millones en total, pero solo activa unos 3 mil millones por token (eso significa el «A3B»). Ocupa más memoria, pero lee mucho menos por token.</li>
+</ul>
+<p>En julio comparé las dos cosas en un experimento propio: el MoE de 35B igualó o superó al denso de 27B y fue entre 4 y 12 veces más rápido. Lo apunté así: <strong>la palanca real es expertos activos frente a totales, no los bits.</strong></p>
+<h2 id="2-la-cuantizacion-menos-bits-mas-velocidad-algo-de-calidad">2. La cuantización: menos bits, más velocidad, algo de calidad</h2>
+<p>Los pesos se entrenan con 16 bits por número. Cuantizar es guardarlos con menos: 8, 6, 4 bits. El fichero ocupa menos y el motor lee menos por token, así que va más rápido.</p>
+<p>Mis números con el mismo modelo de 27B: unos <strong>26 tokens por segundo a 8 bits frente a unos 49 a 4 bits</strong>. Casi el doble.</p>
+<p>¿Y la calidad? Depende, y hay que medirlo. Con Inkling 2 Mini comparé la versión de 8 bits con la de 4 bits en una revisión a ciegas: la de 8 bits no fue mejor y decodificaba un 30 % más lenta (75 frente a 108 tokens por segundo). Me quedé con la de 4.</p>
+<p>Lo que he aprendido:</p>
+<ul>
+<li><strong>4 bits es el punto dulce</strong> para casi todo lo que uso.</li>
+<li><strong>Por debajo de 3 bits, cuidado.</strong> Un modelo gigante a 1 o 2 bits rinde peor que uno mediano a 5 u 8. Lo que cuenta es parámetros por bits reales.</li>
+<li><strong>El nombre del formato importa.</strong> <code>Q4_K_M</code> es una cuantización «K» de <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md" target="_blank" rel="noopener">llama.cpp</a> que mezcla tipos según la capa: en un modelo de 8B, <code>Q4_K_M</code> usa de media 4,89 bits por peso. MLX usa otra cosa: cuantización afín por grupos de pesos, cada grupo con su escala (<a href="https://developer.apple.com/videos/play/wwdc2025/315/" target="_blank" rel="noopener">Apple, WWDC25</a>). Dos ficheros «de 4 bits» del mismo modelo no son el mismo modelo. En <a href="../mismo-modelo-distinto-resultado/">la parte 4</a> enseño cuánto puede cambiar eso.</li>
+</ul>
+<h2 id="3-el-contexto-y-la-cache-kv-la-memoria-que-nadie-te-cuenta">3. El contexto y la caché KV: la memoria que nadie te cuenta</h2>
+<p>Esta es la que más problemas me ha dado.</p>
+<p>Cuando el modelo lee tu conversación, guarda para cada token unos vectores (las claves y valores, la «caché KV») para no recalcularlos. Esa caché <strong>crece con cada token de contexto</strong>, y en sesiones de agente, donde el contexto supera fácilmente los 100.000 tokens, puede pesar tanto como el propio modelo.</p>
+<p>La fórmula es sencilla: 2 (clave y valor) × capas de atención completa × cabezas KV × tamaño de cabeza × bytes por número. Con mis modelos sale:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Modelo</th><th class="num">Caché KV por token</th></tr></thead>
+<tbody>
+<tr><td>Qwen 3.8 27B (denso)</td><td class="num">64 KB</td></tr>
+<tr><td>Inkling 2 Mini</td><td class="num">48 KB</td></tr>
+<tr><td>Qwen 4 35B-A3B</td><td class="num">22 KB</td></tr>
+</tbody>
+</table></div>
+<p>A 200.000 tokens, la diferencia entre 64 KB y 22 KB por token son unos 8 GB de memoria. Los modelos modernos ahorran usando atención completa solo en algunas capas (en Qwen 3.8 27B, 16 de 64), y por eso la caché es mucho menor de lo que dirían sus 27B.</p>
+<p>La lección práctica: <strong>cuando calcules si un modelo te cabe, suma pesos más caché KV a tu contexto real</strong>, no solo el tamaño del fichero. Yo me equivoqué en esto: con Splash llegué a concluir que 256.000 tokens no cabían, y luego me di cuenta de que había confundido la memoria compartida del motor con lo que necesita cada sesión. Sí cabían.</p>
+<h2 id="4-la-memoria-unificada-la-ventaja-del-mac-con-letra-pequena">4. La memoria unificada: la ventaja del Mac, con letra pequeña</h2>
+<p>En un Mac con Apple Silicon, la CPU y la GPU comparten la misma memoria (<a href="https://developer.apple.com/videos/play/wwdc2025/315/" target="_blank" rel="noopener">Apple</a>). No hay que copiar el modelo a una tarjeta gráfica con 24 GB: con 128 GB puedes cargar modelos que en un PC necesitarían varias GPU.</p>
+<p>La letra pequeña:</p>
+<ul>
+<li><strong>Todo compite por la misma memoria</strong>: el modelo, la caché KV, el navegador, Docker, tu IDE.</li>
+<li><strong>macOS reserva por defecto en torno al 75 % para la GPU.</strong> En 128 GB son unos 96 GB. Un modelo de 90 GB necesita subir ese límite (<code>sudo sysctl iogpu.wired_limit_mb=...</code>) o acabará usando swap. Casi nunca lo mencionan en los vídeos.</li>
+<li><strong>No te fíes del monitor de actividad.</strong> <code>ps</code> me decía que Splash usaba 16-19 GB; las métricas del propio motor decían 51,5 GB. Los pesos se mapean desde disco y no cuentan como memoria del proceso. Mira las métricas del motor.</li>
+</ul>
+<h2 id="5-la-decodificacion-especulativa-el-truco-de-los-2x">5. La decodificación especulativa: el truco de los «2x»</h2>
+<p>Generar texto es secuencial: un token detrás de otro. La decodificación especulativa (<a href="https://arxiv.org/abs/2211.17192" target="_blank" rel="noopener">Leviathan y otros, 2023</a>) hace trampa sin hacer trampa: un modelo pequeño (el «borrador») propone varios tokens, y el grande los verifica todos a la vez. Si acierta, has generado varios tokens por el precio de uno. El resultado es idéntico al que habría dado el modelo grande solo.</p>
+<p>Hay dos sabores:</p>
+<ul>
+<li><strong>Borrador aparte</strong>: un modelo pequeño entrenado para imitar al grande. Splash trae uno por modelo (en mis fichas: 3,8 GB para Qwen 3.8 27B, 1 GB para Inkling).</li>
+<li><strong>MTP (predicción multitoken)</strong>: el propio modelo trae cabezas extra que predicen varios tokens (<a href="https://arxiv.org/abs/2404.19737" target="_blank" rel="noopener">Gloeckle y otros, 2024</a>). MTPLX vive de esto.</li>
+</ul>
+<p>En la práctica, la ganancia depende de cuánto acierte el borrador. En una sesión larga de agente medí una tasa de aceptación del 32 %: unos 3,2 tokens por cada pasada de verificación. Bien, pero lejos de los «hasta 3x» de los anuncios. Cuando leas una cifra de velocidad de un motor, pregunta siempre con qué contexto se midió.</p>
+<h2 id="el-mapa-mental">El mapa mental</h2>
+<p>Si te quedas con una cosa:</p>
+<ul>
+<li><strong>Velocidad</strong> ≈ bytes leídos por token: parámetros activos × bits, menos lo que ahorre la especulación.</li>
+<li><strong>Memoria</strong> ≈ pesos + caché KV × tokens de contexto + todo lo demás que tengas abierto.</li>
+<li><strong>Calidad</strong> ≈ el modelo, su cuantización y cómo lo sirve el motor. Y eso hay que medirlo, no suponerlo.</li>
+</ul>
+<p>En <a href="../motores-de-inferencia-en-mac/">la parte 3</a> entramos en ese último punto: los motores.</p>
+</article>
+<nav class="pager" aria-label="Todos los artículos"><a class="prev" href="../ia-local-para-que-sirve/"><small>Anterior</small>IA en local: para qué sirve y para qué no</a><a class="next" href="../motores-de-inferencia-en-mac/"><small>Siguiente</small>Motores de inferencia en Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash y MTPLX</a></nav>
+<p class="all"><a href="../">← Todos los artículos</a></p>
+</main>
+<footer class="foot">
+<p>Escrito por una persona; los datos salen del benchmark y de mis notas. · <a href="../feed.xml">RSS</a> · <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener">LinkedIn</a></p>
+</footer>
+</body>
+</html>

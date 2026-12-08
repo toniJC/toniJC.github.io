@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local AI: what it is good for, and what it is not · Blog</title>
+<meta name="description" content="Seven months coding with models that run on my own Mac. What really works, what does not, and why the question is not &quot;local or cloud?&quot;.">
+<meta name="author" content="Antonio Junquera Criado">
+<link rel="canonical" href="https://tonijc.github.io/blog/en/ia-local-para-que-sirve/">
+<link rel="alternate" hreflang="es" href="https://tonijc.github.io/blog/ia-local-para-que-sirve/"><link rel="alternate" hreflang="en" href="https://tonijc.github.io/blog/en/ia-local-para-que-sirve/"><link rel="alternate" hreflang="x-default" href="https://tonijc.github.io/blog/ia-local-para-que-sirve/">
+<link rel="alternate" type="application/rss+xml" title="Blog · Antonio Junquera Criado" href="https://tonijc.github.io/blog/en/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Local AI: what it is good for, and what it is not · Blog">
+<meta property="og:description" content="Seven months coding with models that run on my own Mac. What really works, what does not, and why the question is not &quot;local or cloud?&quot;.">
+<meta property="og:url" content="https://tonijc.github.io/blog/en/ia-local-para-que-sirve/">
+<meta property="og:image" content="https://tonijc.github.io/images/principal.jpeg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap">
+<link rel="stylesheet" href="/blog/style.css">
+</head>
+<body>
+<header class="bar">
+<div class="bar-inner">
+<a class="bar-name" href="/">Antonio Junquera Criado</a>
+<nav aria-label="Blog">
+<a href="/">CV</a>
+<a href="/blog/en/" aria-current="false">Blog</a>
+<a href="/bench/en/">Benchmark</a>
+<a href="/blog/ia-local-para-que-sirve/" hreflang="es" lang="es">Español</a>
+</nav>
+</div>
+</header>
+<main>
+<article class="post">
+<p class="kicker"><a href="../">Blog</a> · Part 1 of 5</p>
+<h1>Local AI: what it is good for, and what it is not</h1>
+<p class="meta">By Antonio Junquera Criado · <time datetime="2026-12-08">December 8, 2026</time> · 5 min read</p>
+<p class="lede">Seven months coding with models that run on my own Mac. What really works, what does not, and why the question is not &quot;local or cloud?&quot;.</p>
+<p>In May 2026 I set myself a concrete goal: work with a coding agent without sending a single line to the cloud. No Anthropic API key, no OpenAI key. Everything on a Mac with an M5 Max and 128 GB of unified memory.</p>
+<p>Seven months later, the agent I use every day runs locally, I have a <a href="/bench/en/">benchmark with real .NET tasks</a> and a long list of things I wish I had known at the start. This series is that list, in order.</p>
+<p>I will start with the question I get asked most: is it worth it?</p>
+<h2 id="the-short-answer">The short answer</h2>
+<p>It depends on what for. That is not a dodge: after measuring it, I have a fairly clear idea of where a local model pays off and where it does not.</p>
+<h2 id="what-it-is-good-for">What it is good for</h2>
+<p><strong>Real agentic work, not just chatting.</strong> The first serious session with a local model that convinced me did a real task: subagents, chained tool calls, six commits, and not one provider error in 53 turns. It extracted a function and updated the comments instead of doing a blunt find-and-replace. Better than I expected from a local model.</p>
+<p><strong>Closed, well-bounded tasks.</strong> In my benchmark, most local models pass 99% of the hidden tests and land about 10 points away from a reference solution written with a frontier model. In other words: they work, but someone has to review what they deliver. More on this in <a href="../como-construi-un-bench-honesto/">part 5</a>.</p>
+<p><strong>Privacy, non-negotiable.</strong> When the code cannot leave the machine (a client, a regulated sector, a repository that is not yours), local is not a preference, it is the only option. And today it is an option that works.</p>
+<p><strong>Not depending on anyone.</strong> No quotas, no price changes, no provider deciding to retire the model your workflow was tuned for. The model that works today will work the same in a year.</p>
+<p><strong>Learning how this works inside.</strong> I did not expect this one. When the model runs on your machine, every problem forces you to understand something: why it runs out of memory at 110,000 tokens, why a 27-billion-parameter model is slower than a 35-billion one, why the same model gives different results on two engines. That knowledge also pays off when you go back to the cloud.</p>
+<h2 id="what-it-is-not-good-for-yet">What it is not good for (yet)</h2>
+<p><strong>Matching the quality of a frontier model.</strong> In a blind review I ran in November, two judges scored the reference code 27 and 28 out of 30. The local models scored between 18.5 and 21.5. The conclusion I wrote down that day still holds: no local model reaches the level of the original, and code quality needs review, by a human or a judge, whatever the model.</p>
+<p><strong>Huge contexts on the wrong engine.</strong> With one of the engines I tried, long agent sessions crashed from about 110,000 tokens: memory peaked at 206 GB on a 128 GB machine. The same model on another engine handles 147,000 tokens without breaking a sweat. The engine matters as much as the model; I cover it in <a href="../motores-de-inferencia-en-mac/">part 3</a>.</p>
+<p><strong>Giant models.</strong> With 128 GB, models with hundreds of billions of parameters are out. And the classic trap is squeezing them in with 1- or 2-bit quantization: they perform worse than a mid-size model quantized well. What counts is parameters times real bits, not the big number in the name.</p>
+<p><strong>Models that think without brakes.</strong> Reasoning cuts both ways. In my sessions, 73% of what models generate is reasoning, not answer. And when a model falls into a thinking loop, it does not come out: the MLX variant of Qwen 4 burned through the 32,768-token output limit thinking, in two of its three runs, without writing a line of code.</p>
+<h2 id="the-right-question">The right question</h2>
+<p>The question is not "local or cloud?". It is: <strong>which part of my work can a local model do at the quality I need, and what does reviewing it cost me?</strong></p>
+<p>My answer, today:</p>
+<ul>
+<li><strong>Implementing something well specified</strong> in a project with clear conventions: local, with review.</li>
+<li><strong>Fixing behavior bugs</strong> that tests catch: local.</li>
+<li><strong>Spotting subtle quality problems</strong> (duplication, a comment that lies, a name that breaks the conventions): this is where local models are weak, and I have measured it.</li>
+<li><strong>Planning the architecture</strong> of something new: the best local model gets it right, but most miss critical decisions. For this I still prefer a frontier model, and then let the local one implement the plan.</li>
+</ul>
+<p>That last point is, in fact, the combination that works best for me: a big model in the cloud to think, a local one to execute. With a good plan in front of them, local models stray less: in my benchmark, Swift-Inkling 2 Mini goes from 2 to 4 out of 4 on minimality when it follows the plan.</p>
+<h2 id="what-is-coming-in-the-series">What is coming in the series</h2>
+<ol>
+<li>What you just read.</li>
+<li><a href="../como-funciona-un-modelo-local/">How a local model works inside</a>: weights, quantization, context, and why memory goes where it goes.</li>
+<li><a href="../motores-de-inferencia-en-mac/">Inference engines on a Mac</a>: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX. What each is and when to use it.</li>
+<li><a href="../mismo-modelo-distinto-resultado/">Same model, different result</a>: why two models that "look the same" perform differently.</li>
+<li><a href="../como-construi-un-bench-honesto/">How I built an honest benchmark</a>: hidden tests, a blind judge, and why an HTML to-do list tells you nothing.</li>
+</ol>
+<p>Everything here comes from my notes and my own measurements, with dates. If a figure is the vendor's, I say so.</p>
+</article>
+<nav class="pager" aria-label="All articles"><a class="next" href="../como-funciona-un-modelo-local/"><small>Next</small>How a local model works inside</a></nav>
+<p class="all"><a href="../">← All articles</a></p>
+</main>
+<footer class="foot">
+<p>Written by a person; the data comes from the benchmark and my notes. · <a href="../feed.xml">RSS</a> · <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener">LinkedIn</a></p>
+</footer>
+</body>
+</html>
