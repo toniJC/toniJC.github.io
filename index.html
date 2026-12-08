@@ -291,6 +291,20 @@
     .bench-link-text small { color: rgba(255, 255, 255, 0.75); line-height: 1.5; }
     .bench-link-cta { color: #1de9b6; font-weight: 600; white-space: nowrap; }
     @media (max-width: 640px) { .bench-link { flex-wrap: wrap; } .bench-link-cta { width: 100%; } }
+    .articles-link {
+      display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); margin-top: 14px; overflow: hidden;
+      border-radius: 12px; border: 1px solid #e3e9f0; background: #fff; color: inherit; text-decoration: none;
+      box-shadow: 0 8px 24px -16px rgba(11, 37, 64, 0.45); transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .articles-link:hover { box-shadow: 0 14px 32px -16px rgba(11, 37, 64, 0.6); transform: translateY(-1px); }
+    .articles-link:focus-visible { outline: 2px solid #1d5ea8; outline-offset: 3px; }
+    .articles-link img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 9; background: #0b2540; }
+    .articles-link-text { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px; }
+    .articles-link-kicker { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #5f6b78; }
+    .articles-link-text strong { font-family: 'Bricolage Grotesque', Arial, sans-serif; font-size: 1.35rem; color: #0b2540; }
+    .articles-link-text small { color: #4a5868; line-height: 1.5; }
+    .articles-link-cta { margin-top: auto; padding-top: 6px; color: #1d5ea8; font-weight: 600; }
+    @media (max-width: 640px) { .articles-link { grid-template-columns: 1fr; } }
     .card-list-item small {
       display: block;
       color: #555;
@@ -868,7 +882,7 @@
           <a href="#ia" data-i18n="nav.ai">IA</a>
           <a href="#experiencia" data-i18n="nav.experience">Experiencia</a>
           <a href="bench/" data-i18n="nav.bench">Benchmark</a>
-          <a href="letra-pequena/" data-i18n="nav.blog">La letra pequeña</a>
+          <a href="letra-pequena/" data-i18n="nav.blog" data-i18n-href="nav.blog_href">La letra pequeña</a>
         </nav>
         <div class="lang-toggle" role="group" aria-label="Language / Idioma">
           <button type="button" class="lang-btn" data-lang="es" aria-pressed="true" aria-label="Cambiar a español">
@@ -974,6 +988,15 @@
           <small data-i18n="ai.bench.desc">Mido modelos de código locales, con Pi como agente, en tareas .NET reales y contra una solución de referencia: qué modelo usar para cada tarea, qué equipo necesita y cuánto tarda.</small>
         </span>
         <span class="bench-link-cta" data-i18n="ai.bench.cta">Ver el benchmark →</span>
+      </a>
+      <a class="articles-link" href="letra-pequena/" data-i18n-href="ai.articles.href">
+        <img src="letra-pequena/covers/ia-local-para-que-sirve-640.webp" alt="" width="1280" height="704" loading="lazy">
+        <span class="articles-link-text">
+          <small class="articles-link-kicker" data-i18n="ai.articles.kicker">Artículos · 5 partes</small>
+          <strong data-i18n="ai.articles.title">La letra pequeña</strong>
+          <small data-i18n="ai.articles.desc">IA en local: lo que los anuncios no cuentan, medido en mi Mac. Cómo funcionan los modelos por dentro, qué motor usar para cada cosa y qué esperar de ellos, con datos.</small>
+          <span class="articles-link-cta" data-i18n="ai.articles.cta">Leer la serie →</span>
+        </span>
       </a>
     </section>
 
@@ -1316,7 +1339,13 @@
           if (dict[key] != null) el.setAttribute('aria-label', dict[key]);
         });
 
-        // 4. Meta tags (2 hardcoded)
+        // 4. href attributes (links whose target depends on the language)
+        document.querySelectorAll('[data-i18n-href]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n-href');
+          if (dict[key] != null) el.setAttribute('href', dict[key]);
+        });
+
+        // 5. Meta tags (2 hardcoded)
         var metaDesc = document.querySelector('meta[name="description"]');
         if (metaDesc && dict['meta.description'] != null) {
           metaDesc.setAttribute('content', dict['meta.description']);
@@ -1326,10 +1355,10 @@
           ogDesc.setAttribute('content', dict['meta.og_description']);
         }
 
-        // 5. <html lang>
+        // 6. <html lang>
         document.documentElement.lang = lang;
 
-        // 6. Toggle button active state
+        // 7. Toggle button active state
         document.querySelectorAll('.lang-btn').forEach(function (btn) {
           btn.classList.toggle('is-active', btn.dataset.lang === lang);
           btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
