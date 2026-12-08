@@ -2,6 +2,8 @@
 title: "Motores de inferencia en Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash y MTPLX"
 description: He usado casi todos durante siete meses, con el mismo Mac y modelos parecidos. Qué es cada uno, qué medí y cuál elegiría según para qué.
 date: 2026-12-08
+stat: 2x
+stat_label: más rápido Splash que MTPLX en mis sesiones largas
 order: 3
 ---
 El modelo es el cerebro; el motor de inferencia es lo que lo hace funcionar en tu máquina. Y elegir mal el motor me ha costado más que elegir mal el modelo: el mismo Qwen 3.8 27B pasó de colgarse a los 110.000 tokens a aguantar sesiones de 147.000 solo con cambiar de motor.
@@ -43,10 +45,21 @@ Y uno que no es un motor pero lo uso a diario: **llama-swap**, un proxy que carg
 - Mi primera prueba decía que Ollama era 10 veces más rápido. Era mentira: las peticiones eran idénticas, así que medía la caché de prefijo y no el procesado real, y además había un fallo de red en mi agente que provocaba reintentos.
 - Repetí con una marca única al principio de cada petición para anular la caché:
 
-| Métrica (agosto de 2026) | MLX vía llama-swap | GGUF vía Ollama |
-|---|---:|---:|
-| Lectura del prompt, contenido nuevo | 2.631 tok/s | 953 tok/s |
-| Generación (500 tokens) | 76,5 tok/s | 48,6 tok/s |
+```chart
+title: Lectura del prompt, contenido nuevo
+unit: tok/s
+source: Mi medición, agosto de 2026, Qwen3-Coder 30B, sin caché de prefijo
+MLX vía llama-swap | 2631
+GGUF vía Ollama | 953
+```
+
+```chart
+title: Generación de 500 tokens
+unit: tok/s
+source: La misma medición
+MLX vía llama-swap | 76.5
+GGUF vía Ollama | 48.6
+```
 
 Retiré Ollama y recuperé 33 GB. Ojo: era un GGUF en Ollama de agosto; hoy Ollama sirve MLX y esta tabla no dice nada de su versión actual.
 
@@ -57,6 +70,14 @@ Retiré Ollama y recuperé 33 GB. Ojo: era un GGUF en Ollama de agosto; hoy Olla
 **Qué es.** El motor de referencia de la comunidad, el que inventó el formato GGUF ([GitHub](https://github.com/ggml-org/llama.cpp)). `llama-server` expone API compatible con OpenAI y Anthropic, caché de prompt, varios modelos y decodificación especulativa con borrador, EAGLE-3 o MTP.
 
 **Mi experiencia.** Fue mi primer motor, en mayo, con Devstral. Lo he vuelto a usar cuando necesitaba algo que los demás no soportan, como cargar un modelo base con un adaptador LoRA. El precio es la velocidad en Mac: con el mismo modelo medí **19 tokens por segundo en llama.cpp frente a 49 en MLX**. Y con el adaptador LoRA, unos 17,5 frente a unos 85 en Splash.
+
+```chart
+title: Mismo modelo, dos motores
+unit: tok/s
+source: Mi medición, mismo modelo y misma máquina
+MLX | 49
+llama.cpp | 19
+```
 
 **Cuándo lo elegiría.** Cuando un modelo o una arquitectura nueva todavía no está en ningún otro sitio. Suele ser el primero en soportarla.
 
@@ -80,14 +101,27 @@ Retiré Ollama y recuperé 33 GB. Ojo: era un GGUF en Ollama de agosto; hoy Olla
 
 **Qué es.** Un motor de código abierto (Apache-2.0) de Inco AI con una filosofía distinta: «el motor se construye alrededor del modelo» ([blog de Inco](https://inco.ai/blog/splash/)). Kernels específicos, un borrador entrenado para cada modelo y un plan de memoria calculado al arrancar. Sirve GGUF y MLX, con API compatible con OpenAI y Anthropic.
 
-**Mi experiencia (desde el 23 de septiembre de 2026).** Lo instalé el día que lo descubrí, y la primera sesión real fue de 53 turnos sin un error. En una sesión larga, con 141.000 a 147.000 tokens de contexto, sacaba 30-34 tokens por segundo de media en tiempo real, frente a los 17 de MTPLX con 125.000 tokens. No fue un benchmark controlado, pero la diferencia era evidente: más o menos el doble, y sin caerse. La caché de prefijo acertaba el 99,2 %. Todas las ejecuciones de [mi benchmark](/bench/) corren en Splash.
+**Mi experiencia (desde el 23 de septiembre de 2026).** Lo instalé el día que lo descubrí, y la primera sesión real fue de 53 turnos sin un error. En una sesión larga, con 141.000 a 147.000 tokens de contexto, sacaba 30-34 tokens por segundo de media en tiempo real, frente a los 17 de MTPLX con 125.000 tokens. No fue un benchmark controlado, pero la diferencia era evidente: más o menos el doble, y sin caerse. La caché de prefijo acertaba el 99,2 %.
+
+```chart
+title: Velocidad real en sesiones largas de agente
+unit: tok/s
+source: Mi sesión, septiembre de 2026; tiempo real, no controlado. Splash: media de 30 a 34
+Splash (141.000–147.000 tokens) | 32
+MTPLX (125.000 tokens) | 17
+```
+
+Todas las ejecuciones de [mi benchmark](/bench/) corren en Splash.
 
 La letra pequeña:
 
 - **Solo soporta los modelos para los que tiene kernels.** Al salir eran dos; hoy son más, pero no es «cualquier GGUF».
 - **Va muy rápido y rompe cosas.** La 1.3.1 dejó de cargar los paquetes que usaba la 1.3.0, y la caché persistente no se pudo reutilizar entre ellas.
 - **La versión MLX de un modelo ajustado puede salir mal.** La de Swift 1.5 la cargaba como el Qwen base y escribía texto sin sentido; la GGUF funciona.
-- **Sus cifras de «2x» son contra oMLX, Ollama y otros**, en un M5 Pro de 48 GB. Mi «2x» frente a MTPLX es otra medición, con otro motor y otra máquina. Ninguna de las dos es universal.
+
+```callout fabricante
+Las cifras de «2x» de Splash son contra oMLX, Ollama y otros, en un M5 Pro de 48 GB ([blog de Inco](https://inco.ai/blog/splash/)). Mi «2x» frente a MTPLX es otra medición, con otro motor y otra máquina. Ninguna de las dos es universal.
+```
 
 **Cuándo lo elegiría.** Si tu modelo está en su lista, hoy es lo más rápido que he probado en Mac, y el que mejor aguanta contextos largos.
 
@@ -111,7 +145,9 @@ Dos avisos de quien lo usa a diario: después de actualizarlo con `brew upgrade`
 - **Quiero velocidad máxima y mi modelo está soportado:** Splash.
 - **Varios modelos y un agente:** cualquiera de los anteriores detrás de llama-swap.
 
-Y una regla que vale para todos: **mide tú, con tu modelo, tu contexto y tu tarea.** Ninguna de las cifras de este artículo, ni las mías, vale para tu caso sin comprobarla.
+```callout clave
+Una regla que vale para todos: **mide tú, con tu modelo, tu contexto y tu tarea.** Ninguna de las cifras de este artículo, ni las mías, vale para tu caso sin comprobarla.
+```
 
 ## Fuentes
 

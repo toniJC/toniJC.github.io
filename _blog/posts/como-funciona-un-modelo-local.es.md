@@ -2,6 +2,8 @@
 title: Cómo funciona un modelo local por dentro
 description: Pesos, cuantización, contexto y caché KV, memoria unificada y decodificación especulativa. Los cinco conceptos que explican casi todos los problemas que vas a tener.
 date: 2026-12-08
+stat: 64 KB
+stat_label: de memoria por cada token de contexto en un 27B denso
 order: 2
 ---
 Cuando empecé, pensaba que ejecutar un modelo en local era descargar un fichero y pulsar «play». Luego vinieron los cuelgues por memoria, las velocidades que no cuadraban y un modelo de 27 mil millones de parámetros que iba la mitad de rápido que uno de 35.
@@ -27,6 +29,14 @@ Los pesos se entrenan con 16 bits por número. Cuantizar es guardarlos con menos
 
 Mis números con el mismo modelo de 27B: unos **26 tokens por segundo a 8 bits frente a unos 49 a 4 bits**. Casi el doble.
 
+```chart
+title: Mismo modelo de 27B, dos cuantizaciones
+unit: tok/s
+source: Mi medición, agosto de 2026
+4 bits | 49
+8 bits | 26
+```
+
 ¿Y la calidad? Depende, y hay que medirlo. Con Inkling 2 Mini comparé la versión de 8 bits con la de 4 bits en una revisión a ciegas: la de 8 bits no fue mejor y decodificaba un 30 % más lenta (75 frente a 108 tokens por segundo). Me quedé con la de 4.
 
 Lo que he aprendido:
@@ -43,15 +53,29 @@ Cuando el modelo lee tu conversación, guarda para cada token unos vectores (las
 
 La fórmula es sencilla: 2 (clave y valor) × capas de atención completa × cabezas KV × tamaño de cabeza × bytes por número. Con mis modelos sale:
 
-| Modelo | Caché KV por token |
-|---|---:|
-| Qwen 3.8 27B (denso) | 64 KB |
-| Inkling 2 Mini | 48 KB |
-| Qwen 4 35B-A3B | 22 KB |
+```chart
+title: Caché KV por token de contexto
+unit: KB
+source: Calculado con los metadatos de cada modelo (f16)
+Qwen 3.8 27B (denso) | 64
+Inkling 2 Mini | 48
+Qwen 4 35B-A3B (MoE) | 22
+```
 
 A 200.000 tokens, la diferencia entre 64 KB y 22 KB por token son unos 8 GB de memoria. Los modelos modernos ahorran usando atención completa solo en algunas capas (en Qwen 3.8 27B, 16 de 64), y por eso la caché es mucho menor de lo que dirían sus 27B.
 
-La lección práctica: **cuando calcules si un modelo te cabe, suma pesos más caché KV a tu contexto real**, no solo el tamaño del fichero. Yo me equivoqué en esto: con Splash llegué a concluir que 256.000 tokens no cabían, y luego me di cuenta de que había confundido la memoria compartida del motor con lo que necesita cada sesión. Sí cabían.
+La lección práctica: **cuando calcules si un modelo te cabe, suma pesos más caché KV a tu contexto real**, no solo el tamaño del fichero. Así queda Qwen 3.8 27B en una sesión de agente de 200.000 tokens:
+
+```stack
+title: Qwen 3.8 27B a 4 bits con 200.000 tokens de contexto
+unit: GB
+source: Pesos y borrador de mis fichas de memoria; caché KV a 64 KB por token
+Pesos | 16.1
+Caché KV | 13.1
+Borrador | 3.8
+```
+
+El fichero dice 16 GB; la sesión real pide el doble. Yo me equivoqué en esto: con Splash llegué a concluir que 256.000 tokens no cabían, y luego me di cuenta de que había confundido la memoria compartida del motor con lo que necesita cada sesión. Sí cabían.
 
 ## 4. La memoria unificada: la ventaja del Mac, con letra pequeña
 
@@ -60,19 +84,32 @@ En un Mac con Apple Silicon, la CPU y la GPU comparten la misma memoria ([Apple]
 La letra pequeña:
 
 - **Todo compite por la misma memoria**: el modelo, la caché KV, el navegador, Docker, tu IDE.
-- **macOS reserva por defecto en torno al 75 % para la GPU.** En 128 GB son unos 96 GB. Un modelo de 90 GB necesita subir ese límite (`sudo sysctl iogpu.wired_limit_mb=...`) o acabará usando swap. Casi nunca lo mencionan en los vídeos.
 - **No te fíes del monitor de actividad.** `ps` me decía que Splash usaba 16-19 GB; las métricas del propio motor decían 51,5 GB. Los pesos se mapean desde disco y no cuentan como memoria del proceso. Mira las métricas del motor.
+
+```callout ojo
+**macOS reserva por defecto en torno al 75 % de la memoria para la GPU.** En 128 GB son unos 96 GB. Un modelo de 90 GB necesita subir ese límite (`sudo sysctl iogpu.wired_limit_mb=...`) o acabará usando swap. Casi nunca lo mencionan en los vídeos.
+```
 
 ## 5. La decodificación especulativa: el truco de los «2x»
 
 Generar texto es secuencial: un token detrás de otro. La decodificación especulativa ([Leviathan y otros, 2023](https://arxiv.org/abs/2211.17192)) hace trampa sin hacer trampa: un modelo pequeño (el «borrador») propone varios tokens, y el grande los verifica todos a la vez. Si acierta, has generado varios tokens por el precio de uno. El resultado es idéntico al que habría dado el modelo grande solo.
+
+```steps
+El borrador propone | Un modelo pequeño escribe varios tokens seguidos (Splash propone 7 por paso).
+El grande verifica | El modelo grande comprueba todos esos tokens en una sola pasada.
+Se queda lo acertado | Los tokens buenos se aceptan de golpe; desde el primer fallo, sigue el grande.
+```
 
 Hay dos sabores:
 
 - **Borrador aparte**: un modelo pequeño entrenado para imitar al grande. Splash trae uno por modelo (en mis fichas: 3,8 GB para Qwen 3.8 27B, 1 GB para Inkling).
 - **MTP (predicción multitoken)**: el propio modelo trae cabezas extra que predicen varios tokens ([Gloeckle y otros, 2024](https://arxiv.org/abs/2404.19737)). MTPLX vive de esto.
 
-En la práctica, la ganancia depende de cuánto acierte el borrador. En una sesión larga de agente medí una tasa de aceptación del 32 %: unos 3,2 tokens por cada pasada de verificación. Bien, pero lejos de los «hasta 3x» de los anuncios. Cuando leas una cifra de velocidad de un motor, pregunta siempre con qué contexto se midió.
+```callout medido
+En una sesión larga de agente, con 147.000 tokens de contexto, el borrador acertó el **32 %** de lo que propuso: unos 3,2 tokens por cada pasada de verificación. Bien, pero lejos de los «hasta 3x» de los anuncios.
+```
+
+Cuando leas una cifra de velocidad de un motor, pregunta siempre con qué contexto se midió.
 
 ## El mapa mental
 

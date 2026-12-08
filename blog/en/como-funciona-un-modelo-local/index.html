@@ -34,10 +34,13 @@
 </div>
 </header>
 <main>
+<div class="article-layout">
+<aside class="side"><nav class="toc" aria-label="In this article"><p class="side-title">In this article</p><ol><li><a href="#1-weights-the-model-is-a-very-big-file">1. Weights: the model is a very big file</a></li><li><a href="#2-quantization-fewer-bits-more-speed-some-quality">2. Quantization: fewer bits, more speed, some quality</a></li><li><a href="#3-context-and-the-kv-cache-the-memory-nobody-tells-you-about">3. Context and the KV cache: the memory nobody tells you about</a></li><li><a href="#4-unified-memory-the-mac-s-advantage-with-small-print">4. Unified memory: the Mac's advantage, with small print</a></li><li><a href="#5-speculative-decoding-the-2x-trick">5. Speculative decoding: the "2x" trick</a></li><li><a href="#the-mental-map">The mental map</a></li></ol></nav><nav class="series" aria-label="The series"><p class="side-title">The series</p><ol><li><a href="../ia-local-para-que-sirve/"><span>01</span>Local AI: what it is good for, and what it is not</a></li><li aria-current="page"><a href="../como-funciona-un-modelo-local/"><span>02</span>How a local model works inside</a></li><li><a href="../motores-de-inferencia-en-mac/"><span>03</span>Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX</a></li><li><a href="../mismo-modelo-distinto-resultado/"><span>04</span>Same model, different result: fine-tunes, quantization and adapters</a></li><li><a href="../como-construi-un-bench-honesto/"><span>05</span>How I built an honest benchmark for coding models</a></li></ol></nav></aside>
+<div class="article-main">
 <article class="post">
 <p class="kicker"><a href="../">Blog</a> · Part 2 of 5</p>
 <h1>How a local model works inside</h1>
-<p class="meta">By Antonio Junquera Criado · <time datetime="2026-12-08">December 8, 2026</time> · 6 min read</p>
+<p class="meta">By Antonio Junquera Criado · <time datetime="2026-12-08">December 8, 2026</time> · 5 min read</p>
 <p class="lede">Weights, quantization, context and the KV cache, unified memory, and speculative decoding. The five concepts behind almost every problem you will hit.</p>
 <p>When I started, I thought running a model locally meant downloading a file and pressing "play". Then came the out-of-memory crashes, the speeds that did not add up, and a 27-billion-parameter model running at half the speed of a 35-billion one.</p>
 <p>All of it comes down to five concepts. You do not need the maths; you need to know where the memory goes and where the time goes.</p>
@@ -53,6 +56,7 @@
 <h2 id="2-quantization-fewer-bits-more-speed-some-quality">2. Quantization: fewer bits, more speed, some quality</h2>
 <p>Weights are trained at 16 bits per number. Quantizing stores them with fewer: 8, 6, 4 bits. The file is smaller and the engine reads less per token, so it is faster.</p>
 <p>My numbers with the same 27B model: about <strong>26 tokens per second at 8 bits versus about 49 at 4 bits</strong>. Almost double.</p>
+<figure class="chart" role="group" aria-label="Same 27B model, two quantizations"><figcaption><strong>Same 27B model, two quantizations</strong><span>My measurement, August 2026</span></figcaption><div class="bar-rows"><div class="bar-row"><span class="bar-label">4-bit</span><div class="bars"><div class="bar-line"><span class="bar s1" style="--w:100.0" title="4-bit · Same 27B model, two quantizations: 49 tok/s"></span><span class="val">49 tok/s</span></div></div></div><div class="bar-row"><span class="bar-label">8-bit</span><div class="bars"><div class="bar-line"><span class="bar s1" style="--w:53.1" title="8-bit · Same 27B model, two quantizations: 26 tok/s"></span><span class="val">26 tok/s</span></div></div></div></div><details><summary>See the data</summary><div class="table-wrap"><table><thead><tr><th></th><th class="num">tok/s</th></tr></thead><tbody><tr><td>4-bit</td><td class="num">49 tok/s</td></tr><tr><td>8-bit</td><td class="num">26 tok/s</td></tr></tbody></table></div></details></figure>
 <p>And quality? It depends, and you have to measure it. With Inkling 2 Mini I compared the 8-bit and the 4-bit versions in a blind review: the 8-bit one was not better and decoded 30% slower (75 versus 108 tokens per second). I kept the 4-bit one.</p>
 <p>What I have learned:</p>
 <ul>
@@ -64,32 +68,29 @@
 <p>This is the one that has caused me the most trouble.</p>
 <p>When the model reads your conversation, it stores some vectors for each token (the keys and values, the "KV cache") so it does not recompute them. That cache <strong>grows with every token of context</strong>, and in agent sessions, where context easily passes 100,000 tokens, it can weigh as much as the model itself.</p>
 <p>The formula is simple: 2 (key and value) × full-attention layers × KV heads × head size × bytes per number. For my models:</p>
-<div class="table-wrap"><table>
-<thead><tr><th>Model</th><th class="num">KV cache per token</th></tr></thead>
-<tbody>
-<tr><td>Qwen 3.8 27B (dense)</td><td class="num">64 KB</td></tr>
-<tr><td>Inkling 2 Mini</td><td class="num">48 KB</td></tr>
-<tr><td>Qwen 4 35B-A3B</td><td class="num">22 KB</td></tr>
-</tbody>
-</table></div>
+<figure class="chart" role="group" aria-label="KV cache per token of context"><figcaption><strong>KV cache per token of context</strong><span>Computed from each model's metadata (f16)</span></figcaption><div class="bar-rows"><div class="bar-row"><span class="bar-label">Qwen 3.8 27B (dense)</span><div class="bars"><div class="bar-line"><span class="bar s1" style="--w:100.0" title="Qwen 3.8 27B (dense) · KV cache per token of context: 64 KB"></span><span class="val">64 KB</span></div></div></div><div class="bar-row"><span class="bar-label">Inkling 2 Mini</span><div class="bars"><div class="bar-line"><span class="bar s1" style="--w:75.0" title="Inkling 2 Mini · KV cache per token of context: 48 KB"></span><span class="val">48 KB</span></div></div></div><div class="bar-row"><span class="bar-label">Qwen 4 35B-A3B (MoE)</span><div class="bars"><div class="bar-line"><span class="bar s1" style="--w:34.4" title="Qwen 4 35B-A3B (MoE) · KV cache per token of context: 22 KB"></span><span class="val">22 KB</span></div></div></div></div><details><summary>See the data</summary><div class="table-wrap"><table><thead><tr><th></th><th class="num">KB</th></tr></thead><tbody><tr><td>Qwen 3.8 27B (dense)</td><td class="num">64 KB</td></tr><tr><td>Inkling 2 Mini</td><td class="num">48 KB</td></tr><tr><td>Qwen 4 35B-A3B (MoE)</td><td class="num">22 KB</td></tr></tbody></table></div></details></figure>
 <p>At 200,000 tokens, the gap between 64 KB and 22 KB per token is about 8 GB of memory. Modern models save by using full attention only in some layers (in Qwen 3.8 27B, 16 of 64), which is why the cache is much smaller than its 27B would suggest.</p>
-<p>The practical lesson: <strong>when you work out whether a model fits, add weights plus the KV cache for your real context</strong>, not just the file size. I got this wrong myself: with Splash I once concluded that 256,000 tokens did not fit, then realized I had confused the engine's shared memory with what each session needs. It did fit.</p>
+<p>The practical lesson: <strong>when you work out whether a model fits, add weights plus the KV cache for your real context</strong>, not just the file size. This is Qwen 3.8 27B in a 200,000-token agent session:</p>
+<figure class="chart stack" role="group" aria-label="Qwen 3.8 27B at 4 bits with 200,000 tokens of context"><figcaption><strong>Qwen 3.8 27B at 4 bits with 200,000 tokens of context</strong><span>Weights and draft from my memory sheets; KV cache at 64 KB per token</span></figcaption><div class="stack-bar"><span class="seg s1" style="--w:48.8" title="Weights: 16.1 GB"></span><span class="seg s2" style="--w:39.7" title="KV cache: 13.1 GB"></span><span class="seg s3" style="--w:11.5" title="Draft: 3.8 GB"></span></div><ul class="legend"><li><i class="sw s1"></i>Weights · 16.1 GB</li><li><i class="sw s2"></i>KV cache · 13.1 GB</li><li><i class="sw s3"></i>Draft · 3.8 GB</li></ul><p class="stack-total">Total: <strong>33 GB</strong></p></figure>
+<p>The file says 16 GB; the real session asks for twice that. I got this wrong myself: with Splash I once concluded that 256,000 tokens did not fit, then realized I had confused the engine's shared memory with what each session needs. It did fit.</p>
 <h2 id="4-unified-memory-the-mac-s-advantage-with-small-print">4. Unified memory: the Mac's advantage, with small print</h2>
 <p>On an Apple Silicon Mac, the CPU and GPU share the same memory (<a href="https://developer.apple.com/videos/play/wwdc2025/315/" target="_blank" rel="noopener">Apple</a>). There is no copying the model onto a 24 GB graphics card: with 128 GB you can load models that would need several GPUs on a PC.</p>
 <p>The small print:</p>
 <ul>
 <li><strong>Everything competes for the same memory</strong>: the model, the KV cache, the browser, Docker, your IDE.</li>
-<li><strong>macOS reserves about 75% for the GPU by default.</strong> On 128 GB that is about 96 GB. A 90 GB model needs that limit raised (<code>sudo sysctl iogpu.wired_limit_mb=...</code>) or it will end up swapping. Videos almost never mention it.</li>
 <li><strong>Do not trust Activity Monitor.</strong> <code>ps</code> told me Splash was using 16-19 GB; the engine's own metrics said 51.5 GB. Weights are mapped from disk and do not count as process memory. Look at the engine's metrics.</li>
 </ul>
+<aside class="callout callout-ojo"><p class="callout-label">Watch out</p><p><strong>macOS reserves about 75% of memory for the GPU by default.</strong> On 128 GB that is about 96 GB. A 90 GB model needs that limit raised (<code>sudo sysctl iogpu.wired_limit_mb=...</code>) or it will end up swapping. Videos almost never mention it.</p></aside>
 <h2 id="5-speculative-decoding-the-2x-trick">5. Speculative decoding: the "2x" trick</h2>
 <p>Generating text is sequential: one token after another. Speculative decoding (<a href="https://arxiv.org/abs/2211.17192" target="_blank" rel="noopener">Leviathan et al., 2023</a>) cheats without cheating: a small model (the "draft") proposes several tokens, and the big one verifies them all at once. When it guesses right, you get several tokens for the price of one. The output is identical to what the big model would have produced alone.</p>
+<ol class="steps"><li><strong>The draft proposes</strong><span>A small model writes several tokens in a row (Splash proposes 7 per step).</span></li><li><strong>The big model verifies</strong><span>The big model checks all those tokens in a single pass.</span></li><li><strong>Keep what was right</strong><span>The good tokens are accepted at once; from the first miss on, the big model takes over.</span></li></ol>
 <p>It comes in two flavors:</p>
 <ul>
 <li><strong>A separate draft</strong>: a small model trained to imitate the big one. Splash ships one per model (in my sheets: 3.8 GB for Qwen 3.8 27B, 1 GB for Inkling).</li>
 <li><strong>MTP (multi-token prediction)</strong>: the model itself has extra heads that predict several tokens (<a href="https://arxiv.org/abs/2404.19737" target="_blank" rel="noopener">Gloeckle et al., 2024</a>). MTPLX is built on this.</li>
 </ul>
-<p>In practice, the gain depends on how often the draft is right. In a long agent session I measured a 32% acceptance rate: about 3.2 tokens per verification pass. Good, but far from the "up to 3x" in the announcements. When you read a speed figure for an engine, always ask with what context it was measured.</p>
+<aside class="callout callout-medido"><p class="callout-label">What I measured</p><p>In a long agent session, with 147,000 tokens of context, the draft got <strong>32%</strong> of its proposals right: about 3.2 tokens per verification pass. Good, but far from the "up to 3x" in the announcements.</p></aside>
+<p>When you read a speed figure for an engine, always ask with what context it was measured.</p>
 <h2 id="the-mental-map">The mental map</h2>
 <p>If you keep one thing:</p>
 <ul>
@@ -101,6 +102,8 @@
 </article>
 <nav class="pager" aria-label="All articles"><a class="prev" href="../ia-local-para-que-sirve/"><small>Previous</small>Local AI: what it is good for, and what it is not</a><a class="next" href="../motores-de-inferencia-en-mac/"><small>Next</small>Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX</a></nav>
 <p class="all"><a href="../">← All articles</a></p>
+</div>
+</div>
 </main>
 <footer class="foot">
 <p>Written by a person; the data comes from the benchmark and my notes. · <a href="../feed.xml">RSS</a> · <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener">LinkedIn</a></p>

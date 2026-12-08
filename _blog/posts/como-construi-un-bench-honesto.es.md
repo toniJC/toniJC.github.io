@@ -2,6 +2,8 @@
 title: Cómo construí un benchmark honesto para modelos de código
 description: Tests ocultos, un juez a ciegas, reglas fijas y una solución de referencia. Por qué una lista de tareas en HTML no te dice si un modelo sirve para programar de verdad.
 date: 2026-12-08
+stat: 117
+stat_label: ejecuciones, cada una con tests ocultos y juez a ciegas
 order: 5
 ---
 Cada vez que sale un modelo nuevo, alguien le pide una lista de tareas en HTML y publica el resultado. Todas salen bien. Por eso no sirven para nada.
@@ -37,12 +39,29 @@ Las tareas se agrupan por el papel que hace el modelo.
 
 Para cada tarea hay una solución de referencia que escribí con Claude Code (Opus 5.5) bajo mi dirección, y que revisé y aprobé como lo que yo entregaría. Es la clave de todo: **no mido si el código «funciona», sino a qué distancia queda de un código que un equipo pondría en producción.**
 
+```stats
+5 | tareas, en dos papeles: desarrollador y arquitecto
+12 | fallos sembrados en las tareas de arreglo
+3 | repeticiones por modelo y tarea
+23 | decisiones verificables en el plan de referencia
+```
+
 ## Mismas condiciones para todos
 
 - Cada modelo corre en local, con llama-swap y el motor Splash, en un M5 Max con 128 GB.
 - Trabaja con el agente Pi **sin extensiones, sin skills y sin memoria**. Mido el modelo, no el andamiaje.
 - Cada ejecución parte de un clon limpio que no contiene la referencia, con el mismo enunciado y el mismo límite de 60 minutos.
 - Tres repeticiones por modelo y tarea, de una en una. Un modelo local no es determinista: una sola ejecución es una anécdota.
+
+## El recorrido de cada ejecución
+
+```steps
+Clon limpio | El repositorio de la tarea, sin la referencia, con el mismo enunciado para todos.
+El modelo trabaja | Con el agente Pi pelado, en local, con un límite de 60 minutos.
+Chequeos automáticos | Build, tests ocultos, estructura, alcance, eficiencia SQL y fallos sembrados.
+Juez a ciegas | Tres lecturas que comparan el cambio con la referencia sin saber qué modelo lo hizo.
+Reglas fijas | El veredicto sale de umbrales escritos antes de ver ningún resultado.
+```
 
 ## Primero, chequeos que no opinan
 
@@ -59,7 +78,9 @@ Antes de que nadie opine, cada ejecución pasa por chequeos automáticos:
 
 Un modelo frontera (Claude Sonnet 5.5) compara cada cambio con la referencia **sin saber qué modelo lo escribió**, tres veces por ejecución, en corrección, legibilidad, minimalidad y convenciones. Un 3 significa «igual que la referencia».
 
-Y una regla que no se negocia: **el juez nunca anula un chequeo**. Si algo falla un chequeo, falla, diga lo que diga el juez.
+```callout clave
+**El juez nunca anula un chequeo.** Si algo falla un chequeo, falla, diga lo que diga el juez.
+```
 
 ## Y un plan, ¿cómo se puntúa?
 

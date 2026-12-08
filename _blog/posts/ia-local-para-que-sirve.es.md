@@ -2,11 +2,19 @@
 title: IA en local: para qué sirve y para qué no
 description: Siete meses programando con modelos que corren en mi propio Mac. Lo que funciona de verdad, lo que no, y por qué la pregunta no es «¿local o nube?».
 date: 2026-12-08
+stat: 99 %
+stat_label: de tests ocultos aprobados; la calidad aún pide revisión
 order: 1
 ---
 En mayo de 2026 me propuse algo concreto: trabajar con un agente de código sin mandar una sola línea a la nube. Ni API key de Anthropic, ni de OpenAI. Todo en un Mac con M5 Max y 128 GB de memoria unificada.
 
 Siete meses después, el agente que uso a diario corre en local, tengo un [benchmark con tareas .NET reales](/bench/) y una lista larga de cosas que me habría gustado saber al principio. Esta serie es esa lista, ordenada.
+
+```stats
+53 turnos | sin un error del proveedor en mi primera sesión seria en local
+99 % | de tests ocultos que aprueba la mayoría de modelos de mi benchmark
+73 % | de lo que generan los modelos es razonamiento, no respuesta
+```
 
 Empiezo por la pregunta que más me hacen: ¿merece la pena?
 
@@ -28,7 +36,20 @@ Depende de para qué. Y no es una forma de escurrir el bulto: después de medirl
 
 ## Para qué no sirve (todavía)
 
-**Para igualar la calidad de un modelo frontera.** En una revisión a ciegas que hice en noviembre, dos jueces puntuaron el código de referencia con 27 y 28 sobre 30. Los modelos locales se quedaron entre 18,5 y 21,5. La conclusión que apunté ese día sigue en pie: ningún modelo local llega al nivel del original, y la calidad de código requiere revisión, humana o de un juez, sea cual sea el modelo.
+**Para igualar la calidad de un modelo frontera.** En una revisión a ciegas que hice en noviembre, dos jueces dieron al código de referencia un 27 y un 28 sobre 30. Los modelos locales se quedaron entre 18,5 y 21,5.
+
+```chart
+title: Revisión a ciegas de noviembre de 2026
+unit: / 30
+max: 30
+source: Dos jueces a ciegas, puntuación sobre 30. Mi revisión de noviembre.
+Código de referencia, mejor nota | 28
+Código de referencia, peor nota | 27
+Mejor modelo local | 21.5
+Peor modelo local | 18.5
+```
+
+La conclusión que apunté ese día sigue en pie: ningún modelo local llega al nivel del original, y la calidad de código requiere revisión, humana o de un juez, sea cual sea el modelo.
 
 **Para contextos enormes en el motor equivocado.** Con uno de los motores que probé, las sesiones largas de agente se caían a partir de unos 110.000 tokens: el pico de memoria llegó a 206 GB en una máquina de 128. El mismo modelo en otro motor aguanta 147.000 tokens sin despeinarse. El motor importa tanto como el modelo; lo cuento en [la parte 3](../motores-de-inferencia-en-mac/).
 
@@ -38,7 +59,9 @@ Depende de para qué. Y no es una forma de escurrir el bulto: después de medirl
 
 ## La pregunta correcta
 
+```callout clave
 La pregunta no es «¿local o nube?». Es: **¿qué parte de mi trabajo puede hacer un modelo local con la calidad que necesito, y qué me cuesta revisarlo?**
+```
 
 Mi respuesta, hoy:
 

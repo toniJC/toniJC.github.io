@@ -2,6 +2,8 @@
 title: How a local model works inside
 description: Weights, quantization, context and the KV cache, unified memory, and speculative decoding. The five concepts behind almost every problem you will hit.
 date: 2026-12-08
+stat: 64 KB
+stat_label: of memory per token of context on a dense 27B
 order: 2
 ---
 When I started, I thought running a model locally meant downloading a file and pressing "play". Then came the out-of-memory crashes, the speeds that did not add up, and a 27-billion-parameter model running at half the speed of a 35-billion one.
@@ -27,6 +29,14 @@ Weights are trained at 16 bits per number. Quantizing stores them with fewer: 8,
 
 My numbers with the same 27B model: about **26 tokens per second at 8 bits versus about 49 at 4 bits**. Almost double.
 
+```chart
+title: Same 27B model, two quantizations
+unit: tok/s
+source: My measurement, August 2026
+4-bit | 49
+8-bit | 26
+```
+
 And quality? It depends, and you have to measure it. With Inkling 2 Mini I compared the 8-bit and the 4-bit versions in a blind review: the 8-bit one was not better and decoded 30% slower (75 versus 108 tokens per second). I kept the 4-bit one.
 
 What I have learned:
@@ -43,15 +53,29 @@ When the model reads your conversation, it stores some vectors for each token (t
 
 The formula is simple: 2 (key and value) × full-attention layers × KV heads × head size × bytes per number. For my models:
 
-| Model | KV cache per token |
-|---|---:|
-| Qwen 3.8 27B (dense) | 64 KB |
-| Inkling 2 Mini | 48 KB |
-| Qwen 4 35B-A3B | 22 KB |
+```chart
+title: KV cache per token of context
+unit: KB
+source: Computed from each model's metadata (f16)
+Qwen 3.8 27B (dense) | 64
+Inkling 2 Mini | 48
+Qwen 4 35B-A3B (MoE) | 22
+```
 
 At 200,000 tokens, the gap between 64 KB and 22 KB per token is about 8 GB of memory. Modern models save by using full attention only in some layers (in Qwen 3.8 27B, 16 of 64), which is why the cache is much smaller than its 27B would suggest.
 
-The practical lesson: **when you work out whether a model fits, add weights plus the KV cache for your real context**, not just the file size. I got this wrong myself: with Splash I once concluded that 256,000 tokens did not fit, then realized I had confused the engine's shared memory with what each session needs. It did fit.
+The practical lesson: **when you work out whether a model fits, add weights plus the KV cache for your real context**, not just the file size. This is Qwen 3.8 27B in a 200,000-token agent session:
+
+```stack
+title: Qwen 3.8 27B at 4 bits with 200,000 tokens of context
+unit: GB
+source: Weights and draft from my memory sheets; KV cache at 64 KB per token
+Weights | 16.1
+KV cache | 13.1
+Draft | 3.8
+```
+
+The file says 16 GB; the real session asks for twice that. I got this wrong myself: with Splash I once concluded that 256,000 tokens did not fit, then realized I had confused the engine's shared memory with what each session needs. It did fit.
 
 ## 4. Unified memory: the Mac's advantage, with small print
 
@@ -60,19 +84,32 @@ On an Apple Silicon Mac, the CPU and GPU share the same memory ([Apple](https://
 The small print:
 
 - **Everything competes for the same memory**: the model, the KV cache, the browser, Docker, your IDE.
-- **macOS reserves about 75% for the GPU by default.** On 128 GB that is about 96 GB. A 90 GB model needs that limit raised (`sudo sysctl iogpu.wired_limit_mb=...`) or it will end up swapping. Videos almost never mention it.
 - **Do not trust Activity Monitor.** `ps` told me Splash was using 16-19 GB; the engine's own metrics said 51.5 GB. Weights are mapped from disk and do not count as process memory. Look at the engine's metrics.
+
+```callout ojo
+**macOS reserves about 75% of memory for the GPU by default.** On 128 GB that is about 96 GB. A 90 GB model needs that limit raised (`sudo sysctl iogpu.wired_limit_mb=...`) or it will end up swapping. Videos almost never mention it.
+```
 
 ## 5. Speculative decoding: the "2x" trick
 
 Generating text is sequential: one token after another. Speculative decoding ([Leviathan et al., 2023](https://arxiv.org/abs/2211.17192)) cheats without cheating: a small model (the "draft") proposes several tokens, and the big one verifies them all at once. When it guesses right, you get several tokens for the price of one. The output is identical to what the big model would have produced alone.
+
+```steps
+The draft proposes | A small model writes several tokens in a row (Splash proposes 7 per step).
+The big model verifies | The big model checks all those tokens in a single pass.
+Keep what was right | The good tokens are accepted at once; from the first miss on, the big model takes over.
+```
 
 It comes in two flavors:
 
 - **A separate draft**: a small model trained to imitate the big one. Splash ships one per model (in my sheets: 3.8 GB for Qwen 3.8 27B, 1 GB for Inkling).
 - **MTP (multi-token prediction)**: the model itself has extra heads that predict several tokens ([Gloeckle et al., 2024](https://arxiv.org/abs/2404.19737)). MTPLX is built on this.
 
-In practice, the gain depends on how often the draft is right. In a long agent session I measured a 32% acceptance rate: about 3.2 tokens per verification pass. Good, but far from the "up to 3x" in the announcements. When you read a speed figure for an engine, always ask with what context it was measured.
+```callout medido
+In a long agent session, with 147,000 tokens of context, the draft got **32%** of its proposals right: about 3.2 tokens per verification pass. Good, but far from the "up to 3x" in the announcements.
+```
+
+When you read a speed figure for an engine, always ask with what context it was measured.
 
 ## The mental map
 

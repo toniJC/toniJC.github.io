@@ -2,6 +2,8 @@
 title: "Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX"
 description: I have used almost all of them over seven months, on the same Mac with similar models. What each one is, what I measured, and which I would pick for what.
 date: 2026-12-08
+stat: 2x
+stat_label: faster on Splash than MTPLX in my long sessions
 order: 3
 ---
 The model is the brain; the inference engine is what makes it run on your machine. And picking the wrong engine has cost me more than picking the wrong model: the same Qwen 3.8 27B went from crashing at 110,000 tokens to handling 147,000-token sessions just by switching engines.
@@ -43,10 +45,21 @@ And one that is not an engine but I use daily: **llama-swap**, a proxy that load
 - My first test said Ollama was 10 times faster. It was false: the requests were identical, so I was measuring the prefix cache and not real processing, and a network bug in my agent was also causing retries.
 - I repeated it with a unique marker at the start of each request to defeat the cache:
 
-| Metric (August 2026) | MLX via llama-swap | GGUF via Ollama |
-|---|---:|---:|
-| Prompt reading, new content | 2,631 tok/s | 953 tok/s |
-| Generation (500 tokens) | 76.5 tok/s | 48.6 tok/s |
+```chart
+title: Prompt reading, new content
+unit: tok/s
+source: My measurement, August 2026, Qwen3-Coder 30B, no prefix cache
+MLX via llama-swap | 2631
+GGUF via Ollama | 953
+```
+
+```chart
+title: Generating 500 tokens
+unit: tok/s
+source: The same measurement
+MLX via llama-swap | 76.5
+GGUF via Ollama | 48.6
+```
 
 I retired Ollama and got 33 GB back. Note: that was a GGUF on the August Ollama; Ollama serves MLX today and this table says nothing about its current version.
 
@@ -57,6 +70,14 @@ I retired Ollama and got 33 GB back. Note: that was a GGUF on the August Ollama;
 **What it is.** The community's reference engine, the one that created the GGUF format ([GitHub](https://github.com/ggml-org/llama.cpp)). `llama-server` exposes OpenAI- and Anthropic-compatible APIs, prompt caching, several models, and speculative decoding with a draft model, EAGLE-3 or MTP.
 
 **My experience.** It was my first engine, in May, with Devstral. I have gone back to it when I needed something the others do not support, such as loading a base model with a LoRA adapter. The price is speed on a Mac: with the same model I measured **19 tokens per second on llama.cpp versus 49 on MLX**. And with the LoRA adapter, about 17.5 versus about 85 on Splash.
+
+```chart
+title: Same model, two engines
+unit: tok/s
+source: My measurement, same model and same machine
+MLX | 49
+llama.cpp | 19
+```
 
 **When I would pick it.** When a model or a new architecture is not available anywhere else yet. It is usually the first to support it.
 
@@ -80,14 +101,27 @@ I retired Ollama and got 33 GB back. Note: that was a GGUF on the August Ollama;
 
 **What it is.** An open-source (Apache-2.0) engine from Inco AI with a different philosophy: "the engine is built around the model" ([Inco's blog](https://inco.ai/blog/splash/)). Specific kernels, a draft model trained for each model, and a memory plan computed at startup. It serves GGUF and MLX, with OpenAI- and Anthropic-compatible APIs.
 
-**My experience (since 23 September 2026).** I installed it the day I found it, and the first real session ran 53 turns without an error. In a long session, with 141,000 to 147,000 tokens of context, it averaged 30-34 tokens per second in wall time, against MTPLX's 17 at 125,000 tokens. It was not a controlled benchmark, but the difference was obvious: roughly double, and without crashing. The prefix cache hit 99.2%. Every run in [my benchmark](/bench/en/) runs on Splash.
+**My experience (since 23 September 2026).** I installed it the day I found it, and the first real session ran 53 turns without an error. In a long session, with 141,000 to 147,000 tokens of context, it averaged 30-34 tokens per second in wall time, against MTPLX's 17 at 125,000 tokens. It was not a controlled benchmark, but the difference was obvious: roughly double, and without crashing. The prefix cache hit 99.2%.
+
+```chart
+title: Real speed in long agent sessions
+unit: tok/s
+source: My session, September 2026; wall time, not controlled. Splash: average of 30 to 34
+Splash (141,000–147,000 tokens) | 32
+MTPLX (125,000 tokens) | 17
+```
+
+Every run in [my benchmark](/bench/en/) runs on Splash.
 
 The small print:
 
 - **It only supports the models it has kernels for.** At launch there were two; there are more today, but it is not "any GGUF".
 - **It moves fast and breaks things.** Version 1.3.1 stopped loading the packages 1.3.0 used, and the persistent cache could not be reused between them.
 - **The MLX version of a fine-tuned model can go wrong.** Swift 1.5's was loaded as the base Qwen and wrote gibberish; the GGUF works.
-- **Its "2x" figures are against oMLX, Ollama and others**, on a 48 GB M5 Pro. My "2x" against MTPLX is a different measurement, with another engine and another machine. Neither one is universal.
+
+```callout fabricante
+Splash's "2x" figures are against oMLX, Ollama and others, on a 48 GB M5 Pro ([Inco's blog](https://inco.ai/blog/splash/)). My "2x" against MTPLX is a different measurement, with another engine and another machine. Neither one is universal.
+```
 
 **When I would pick it.** If your model is on its list, it is the fastest thing I have tried on a Mac today, and the one that handles long contexts best.
 
@@ -111,7 +145,9 @@ Two warnings from someone who uses it every day: after upgrading it with `brew u
 - **I want top speed and my model is supported:** Splash.
 - **Several models and an agent:** any of the above behind llama-swap.
 
-And one rule for all of them: **measure it yourself, with your model, your context and your task.** None of the figures in this article, mine included, holds for your case until you check it.
+```callout clave
+One rule for all of them: **measure it yourself, with your model, your context and your task.** None of the figures in this article, mine included, holds for your case until you check it.
+```
 
 ## Sources
 

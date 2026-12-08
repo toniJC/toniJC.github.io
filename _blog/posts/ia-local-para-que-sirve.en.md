@@ -2,11 +2,19 @@
 title: "Local AI: what it is good for, and what it is not"
 description: Seven months coding with models that run on my own Mac. What really works, what does not, and why the question is not "local or cloud?".
 date: 2026-12-08
+stat: 99%
+stat_label: of hidden tests passed; quality still needs review
 order: 1
 ---
 In May 2026 I set myself a concrete goal: work with a coding agent without sending a single line to the cloud. No Anthropic API key, no OpenAI key. Everything on a Mac with an M5 Max and 128 GB of unified memory.
 
 Seven months later, the agent I use every day runs locally, I have a [benchmark with real .NET tasks](/bench/en/) and a long list of things I wish I had known at the start. This series is that list, in order.
+
+```stats
+53 turns | without a provider error in my first serious local session
+99% | of hidden tests passed by most models in my benchmark
+73% | of what models generate is reasoning, not answer
+```
 
 I will start with the question I get asked most: is it worth it?
 
@@ -28,7 +36,20 @@ It depends on what for. That is not a dodge: after measuring it, I have a fairly
 
 ## What it is not good for (yet)
 
-**Matching the quality of a frontier model.** In a blind review I ran in November, two judges scored the reference code 27 and 28 out of 30. The local models scored between 18.5 and 21.5. The conclusion I wrote down that day still holds: no local model reaches the level of the original, and code quality needs review, by a human or a judge, whatever the model.
+**Matching the quality of a frontier model.** In a blind review I ran in November, two judges gave the reference code a 27 and a 28 out of 30. The local models scored between 18.5 and 21.5.
+
+```chart
+title: Blind review, November 2026
+unit: / 30
+max: 30
+source: Two blind judges, score out of 30. My November review.
+Reference code, best score | 28
+Reference code, worst score | 27
+Best local model | 21.5
+Worst local model | 18.5
+```
+
+The conclusion I wrote down that day still holds: no local model reaches the level of the original, and code quality needs review, by a human or a judge, whatever the model.
 
 **Huge contexts on the wrong engine.** With one of the engines I tried, long agent sessions crashed from about 110,000 tokens: memory peaked at 206 GB on a 128 GB machine. The same model on another engine handles 147,000 tokens without breaking a sweat. The engine matters as much as the model; I cover it in [part 3](../motores-de-inferencia-en-mac/).
 
@@ -38,7 +59,9 @@ It depends on what for. That is not a dodge: after measuring it, I have a fairly
 
 ## The right question
 
+```callout clave
 The question is not "local or cloud?". It is: **which part of my work can a local model do at the quality I need, and what does reviewing it cost me?**
+```
 
 My answer, today:
 

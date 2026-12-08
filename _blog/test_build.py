@@ -66,6 +66,54 @@ class MarkdownTests(unittest.TestCase):
                          '<p><img src="img/a.png" alt="Gráfica" loading="lazy"></p>')
 
 
+class ComponentTests(unittest.TestCase):
+    def test_single_series_chart_has_bars_values_and_a_data_table(self):
+        html = build.markdown("```chart\ntitle: Generación\nunit: tok/s\nsource: Mi medición\nMLX | 76.5\nOllama | 48.6\n```")
+        self.assertIn('<figure class="chart"', html)
+        self.assertIn("<strong>Generación</strong>", html)
+        self.assertIn("style=\"--w:100.0\"", html)
+        self.assertIn("style=\"--w:63.5\"", html)
+        self.assertIn("76,5 tok/s", html)
+        self.assertIn("Mi medición", html)
+        self.assertIn("<details", html)
+        self.assertIn("<td class=\"num\">48,6 tok/s</td>", html)
+        self.assertNotIn('class="legend"', html)
+
+    def test_chart_numbers_follow_the_language(self):
+        html = build.markdown("```chart\ntitle: T\nunit: tok/s\nA | 2631\n```", "en")
+        self.assertIn("2,631 tok/s", html)
+        self.assertIn("2.631 tok/s", build.markdown("```chart\ntitle: T\nunit: tok/s\nA | 2631\n```"))
+
+    def test_two_series_chart_has_a_legend_and_a_fixed_max(self):
+        html = build.markdown("```chart\ntitle: T\nunit: %\nmax: 100\nseries: GGUF, MLX\nCercanía | 94 | 67\n```")
+        self.assertIn('class="legend"', html)
+        self.assertIn('class="bar s1" style="--w:94.0"', html)
+        self.assertIn('class="bar s2" style="--w:67.0"', html)
+        self.assertIn("94 %", html)
+
+    def test_stats(self):
+        self.assertEqual(build.markdown("```stats\n2x | más rápido\n```"),
+                         '<div class="stats"><div class="stat"><strong>2x</strong><span>más rápido</span></div></div>')
+
+    def test_callout_labels_follow_the_language(self):
+        es = build.markdown("```callout medido\nUn **dato**.\n```")
+        self.assertEqual(es, '<aside class="callout callout-medido"><p class="callout-label">Lo que medí</p>'
+                             "<p>Un <strong>dato</strong>.</p></aside>")
+        self.assertIn("What I measured", build.markdown("```callout medido\nx\n```", "en"))
+
+    def test_steps(self):
+        self.assertEqual(build.markdown("```steps\nPropone | El borrador\nVerifica | El grande\n```"),
+                         '<ol class="steps"><li><strong>Propone</strong><span>El borrador</span></li>'
+                         "<li><strong>Verifica</strong><span>El grande</span></li></ol>")
+
+    def test_stack_shows_each_part_and_the_total(self):
+        html = build.markdown("```stack\ntitle: Memoria\nunit: GB\nPesos | 16\nCaché KV | 4\n```")
+        self.assertIn('class="seg s1" style="--w:80.0"', html)
+        self.assertIn('class="seg s2" style="--w:20.0"', html)
+        self.assertIn("20 GB", html)
+        self.assertIn('class="legend"', html)
+
+
 class LoadTests(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
@@ -85,6 +133,12 @@ class LoadTests(unittest.TestCase):
         posts = build.load(self.dir)
         self.assertEqual(posts["es"][0]["title"], "Motores: LM Studio")
         self.assertEqual(posts["en"][0]["title"], "Engines: LM Studio")
+
+    def test_a_fence_inside_a_paragraph_is_an_error(self):
+        write(os.path.join(self.dir, "f.es.md"), post("F", "2026-12-08", 1, body="Texto. ```chart\nA | 1\n```"))
+        write(os.path.join(self.dir, "f.en.md"), post("F", "2026-12-08", 1))
+        with self.assertRaisesRegex(ValueError, "f.es.md: line 1: a fence must start its own line"):
+            build.load(self.dir)
 
     def test_a_post_without_its_translation_is_an_error(self):
         write(os.path.join(self.dir, "solo.es.md"), post("Solo", "2026-12-08", 1))
@@ -135,6 +189,21 @@ class BuildTests(unittest.TestCase):
         self.assertIn('<link rel="canonical" href="https://tonijc.github.io/blog/uno/">', es)
         self.assertIn("1 de diciembre de 2026", es)
         self.assertIn("December 1, 2026", en)
+
+    def test_article_has_a_table_of_contents(self):
+        write(os.path.join(self.src, "uno.es.md"), post("Primero", "2026-12-01", 1, body="## Uno\n\n## Dos\n\n## Tres"))
+        build.build(self.src, self.site)
+        page = self.read("blog", "uno", "index.html")
+        self.assertIn('<nav class="toc"', page)
+        self.assertIn('<a href="#dos">Dos</a>', page)
+
+    def test_index_card_shows_the_post_stat(self):
+        write(os.path.join(self.src, "uno.es.md"), post("Primero", "2026-12-01", 1).replace(
+            "order: 1", "order: 1\nstat: 2x\nstat_label: más rápido"))
+        build.build(self.src, self.site)
+        index = self.read("blog", "index.html")
+        self.assertIn('<span class="card-stat"><strong>2x</strong>', index)
+        self.assertIn("más rápido", index)
 
     def test_article_links_to_the_next_one(self):
         self.assertIn('href="../dos/"', self.read("blog", "uno", "index.html"))

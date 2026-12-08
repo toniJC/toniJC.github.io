@@ -31,6 +31,9 @@ TEXT = {
                  "demos."),
         "minutes": "{n} min de lectura", "series": "Parte {n} de {total}", "next": "Siguiente", "prev": "Anterior",
         "all": "Todos los artículos", "feed": "RSS", "by": "Por",
+        "toc": "En este artículo", "series_title": "La serie",
+        "facts": (("7 meses", "con modelos en local, desde mayo de 2026"), ("6 motores", "probados en el mismo Mac"),
+                  ("117", "ejecuciones medidas en tareas .NET reales")),
         "footer": "Escrito por una persona; los datos salen del benchmark y de mis notas.",
         "months": ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
                    "octubre", "noviembre", "diciembre"),
@@ -42,6 +45,9 @@ TEXT = {
                  "what, and what to expect from them, with numbers measured on real .NET tasks rather than demos."),
         "minutes": "{n} min read", "series": "Part {n} of {total}", "next": "Next", "prev": "Previous",
         "all": "All articles", "feed": "RSS", "by": "By",
+        "toc": "In this article", "series_title": "The series",
+        "facts": (("7 months", "with local models, since May 2026"), ("6 engines", "tried on the same Mac"),
+                  ("117", "runs measured on real .NET tasks")),
         "footer": "Written by a person; the data comes from the benchmark and my notes.",
         "months": ("January", "February", "March", "April", "May", "June", "July", "August", "September",
                    "October", "November", "December"),
@@ -104,10 +110,133 @@ def table(lines):
             f'</table></div>')
 
 
+# --- Visual components (fenced blocks: chart, stack, stats, steps, callout <kind>) ----------------------------------
+
+CALLOUTS = {
+    "medido": {"es": "Lo que medí", "en": "What I measured"},
+    "fabricante": {"es": "Dato del fabricante", "en": "Vendor claim"},
+    "ojo": {"es": "Ojo", "en": "Watch out"},
+    "clave": {"es": "La idea clave", "en": "The key idea"},
+}
+DATA_LABEL = {"es": "Ver los datos", "en": "See the data"}
+
+
+def number(value, lang):
+    """A number as the language writes it: 2.631,5 in Spanish, 2,631.5 in English."""
+    text = f"{value:,.1f}" if value != int(value) else f"{int(value):,}"
+    return text.replace(",", "\x00").replace(".", ",").replace("\x00", ".") if lang == "es" else text
+
+
+def with_unit(value, unit, lang):
+    return f"{number(value, lang)} {unit}".strip()
+
+
+def block_fields(lines):
+    """Splits a component block into its `key: value` header and its `a | b | c` rows."""
+    fields, rows = {}, []
+    for line in lines:
+        if "|" in line:
+            rows.append([cell.strip() for cell in line.split("|")])
+        elif ":" in line:
+            key, value = line.split(":", 1)
+            fields[key.strip()] = value.strip()
+    return fields, rows
+
+
+def caption(fields):
+    source = f"<span>{inline(fields['source'])}</span>" if fields.get("source") else ""
+    return f"<figcaption><strong>{inline(fields.get('title', ''))}</strong>{source}</figcaption>"
+
+
+def legend(names):
+    return ('<ul class="legend">' + "".join(
+        f'<li><i class="sw s{n}"></i>{inline(name)}</li>' for n, name in enumerate(names, start=1)) + "</ul>")
+
+
+def data_table(head, rows, lang):
+    body = "".join("<tr>" + "".join(
+        f'<td class="num">{cell}</td>' if i else f"<td>{cell}</td>" for i, cell in enumerate(row)) + "</tr>"
+        for row in rows)
+    head_html = "".join(f'<th class="num">{h}</th>' if i else f"<th>{h}</th>" for i, h in enumerate(head))
+    return (f'<details><summary>{DATA_LABEL[lang]}</summary><div class="table-wrap"><table><thead><tr>{head_html}'
+            f"</tr></thead><tbody>{body}</tbody></table></div></details>")
+
+
+def chart(lines, lang):
+    """Horizontal bars from zero, one per row and series; the value sits at the bar's end and a table holds them all."""
+    fields, rows = block_fields(lines)
+    unit = fields.get("unit", "")
+    series = [name.strip() for name in fields["series"].split(",")] if fields.get("series") else [fields.get("title", "")]
+    values = [[float(cell) for cell in row[1:]] for row in rows]
+    top = float(fields["max"]) if fields.get("max") else max(max(v) for v in values)
+    out = []
+    for row, vals in zip(rows, values):
+        bars = "".join(
+            f'<div class="bar-line"><span class="bar s{n}" style="--w:{v / top * 100:.1f}" '
+            f'title="{html.escape(row[0])} · {html.escape(series[n - 1])}: {with_unit(v, unit, lang)}"></span>'
+            f'<span class="val">{with_unit(v, unit, lang)}</span></div>'
+            for n, v in enumerate(vals, start=1))
+        out.append(f'<div class="bar-row"><span class="bar-label">{inline(row[0])}</span><div class="bars">{bars}</div></div>')
+    head = [""] + (series if len(series) > 1 else [unit or fields.get("title", "")])
+    table_rows = [[inline(row[0])] + [with_unit(v, unit, lang) for v in vals] for row, vals in zip(rows, values)]
+    return (f'<figure class="chart" role="group" aria-label="{html.escape(fields.get("title", ""))}">'
+            f'{caption(fields)}{legend(series) if len(series) > 1 else ""}<div class="bar-rows">{"".join(out)}</div>'
+            f"{data_table(head, table_rows, lang)}</figure>")
+
+
+def stack(lines, lang):
+    """One bar split into parts (at most three), with a legend carrying each part's value and the total."""
+    fields, rows = block_fields(lines)
+    unit = fields.get("unit", "")
+    values = [float(row[1]) for row in rows]
+    total = sum(values)
+    segs = "".join(
+        f'<span class="seg s{n}" style="--w:{v / total * 100:.1f}" title="{html.escape(row[0])}: {with_unit(v, unit, lang)}"></span>'
+        for n, (row, v) in enumerate(zip(rows, values), start=1))
+    names = [f"{row[0]} · {with_unit(v, unit, lang)}" for row, v in zip(rows, values)]
+    total_label = "Total" if lang == "en" else "Total"
+    return (f'<figure class="chart stack" role="group" aria-label="{html.escape(fields.get("title", ""))}">'
+            f'{caption(fields)}<div class="stack-bar">{segs}</div>{legend(names)}'
+            f'<p class="stack-total">{total_label}: <strong>{with_unit(total, unit, lang)}</strong></p></figure>')
+
+
+def stats(lines):
+    tiles = "".join(f'<div class="stat"><strong>{inline(row[0])}</strong><span>{inline(row[1])}</span></div>'
+                    for row in block_fields(lines)[1])
+    return f'<div class="stats">{tiles}</div>'
+
+
+def steps(lines):
+    items = "".join(f"<li><strong>{inline(row[0])}</strong><span>{inline(row[1])}</span></li>"
+                    for row in block_fields(lines)[1])
+    return f'<ol class="steps">{items}</ol>'
+
+
+def callout(kind, lines, lang):
+    label = CALLOUTS[kind][lang]
+    return (f'<aside class="callout callout-{kind}"><p class="callout-label">{label}</p>'
+            f"{markdown(chr(10).join(lines), lang)}</aside>")
+
+
+def component(language, lines, lang):
+    name, _, arg = language.partition(" ")
+    if name == "chart":
+        return chart(lines, lang)
+    if name == "stack":
+        return stack(lines, lang)
+    if name == "stats":
+        return stats(lines)
+    if name == "steps":
+        return steps(lines)
+    if name == "callout" and arg in CALLOUTS:
+        return callout(arg, lines, lang)
+    return None
+
+
 LIST_ITEM = re.compile(r"^(?:[-*]|\d+\.)\s+")
 
 
-def markdown(text):
+def markdown(text, lang="es"):
     lines = text.replace("\r\n", "\n").split("\n")
     out, i = [], 0
     while i < len(lines):
@@ -122,6 +251,10 @@ def markdown(text):
                 body.append(lines[i])
                 i += 1
             i += 1
+            rendered = component(language, body, lang)
+            if rendered is not None:
+                out.append(rendered)
+                continue
             attribute = f' class="language-{html.escape(language)}"' if language else ""
             out.append(f"<pre><code{attribute}>{html.escape(chr(10).join(body), quote=False)}</code></pre>")
         elif re.match(r"^#{2,4}\s", line):
@@ -134,7 +267,7 @@ def markdown(text):
             while i < len(lines) and lines[i].startswith(">"):
                 quoted.append(lines[i][1:].strip())
                 i += 1
-            out.append(f"<blockquote>{markdown(chr(10).join(quoted))}</blockquote>")
+            out.append(f"<blockquote>{markdown(chr(10).join(quoted), lang)}</blockquote>")
         elif line.startswith("|") and i + 1 < len(lines) and re.match(r"^\|[\s:|-]+\|?\s*$", lines[i + 1]):
             rows = []
             while i < len(lines) and lines[i].startswith("|"):
@@ -167,7 +300,7 @@ def reading_minutes(text):
     return max(1, math.ceil(len(re.findall(r"\w+", text)) / 220))
 
 
-def parse(path):
+def parse(path, lang="es"):
     with open(path, encoding="utf-8") as file:
         text = file.read()
     match = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
@@ -179,9 +312,13 @@ def parse(path):
         if not meta.get(field):
             raise ValueError(f"{os.path.basename(path)}: missing {field}")
     body = match.group(2)
+    for number_, line in enumerate(body.split("\n"), start=1):
+        if "```" in line and not line.startswith("```"):
+            raise ValueError(f"{os.path.basename(path)}: line {number_}: a fence must start its own line")
     return {"title": meta["title"], "description": meta["description"],
             "date": datetime.date.fromisoformat(meta["date"]), "order": int(meta["order"]),
-            "html": markdown(body), "minutes": reading_minutes(body)}
+            "html": markdown(body, lang), "minutes": reading_minutes(re.sub(r"```.*?```", "", body, flags=re.S)),
+            "stat": meta.get("stat"), "stat_label": meta.get("stat_label")}
 
 
 def load(directory):
@@ -196,7 +333,7 @@ def load(directory):
         for lang in LANGS:
             if lang not in paths:
                 raise ValueError(f"{slug}: missing {lang}")
-            posts[lang].append(dict(parse(paths[lang]), slug=slug))
+            posts[lang].append(dict(parse(paths[lang], lang), slug=slug))
     for lang in LANGS:
         posts[lang].sort(key=lambda post: (post["order"], post["slug"]))
     return posts
@@ -283,7 +420,18 @@ def article(lang, posts, index):
     if index + 1 < total:
         nxt = posts[index + 1]
         neighbours.append(f'<a class="next" href="../{nxt["slug"]}/"><small>{t["next"]}</small>{e(nxt["title"])}</a>')
-    body = f"""<article class="post">
+    headings = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', post["html"])
+    toc = ""
+    if len(headings) >= 3:
+        links = "".join(f'<li><a href="#{anchor}">{text}</a></li>' for anchor, text in headings)
+        toc = f'<nav class="toc" aria-label="{e(t["toc"])}"><p class="side-title">{t["toc"]}</p><ol>{links}</ol></nav>'
+    series = "".join(
+        f'<li{" aria-current=" + chr(34) + "page" + chr(34) if n == index else ""}><a href="../{other["slug"]}/">'
+        f'<span>{n + 1:02d}</span>{e(other["title"])}</a></li>' for n, other in enumerate(posts))
+    body = f"""<div class="article-layout">
+<aside class="side">{toc}<nav class="series" aria-label="{e(t['series_title'])}"><p class="side-title">{t['series_title']}</p><ol>{series}</ol></nav></aside>
+<div class="article-main">
+<article class="post">
 <p class="kicker"><a href="../">{t['blog']}</a> · {t['series'].format(n=index + 1, total=total)}</p>
 <h1>{e(post['title'])}</h1>
 <p class="meta">{t['by']} {AUTHOR} · <time datetime="{post['date'].isoformat()}">{long_date(post['date'], lang)}</time> · {t['minutes'].format(n=post['minutes'])}</p>
@@ -291,7 +439,9 @@ def article(lang, posts, index):
 {post['html']}
 </article>
 <nav class="pager" aria-label="{e(t['all'])}">{''.join(neighbours)}</nav>
-<p class="all"><a href="../">← {t['all']}</a></p>"""
+<p class="all"><a href="../">← {t['all']}</a></p>
+</div>
+</div>"""
     alternates = {code: url(code, post["slug"]) for code in LANGS}
     return page(lang, f"{post['title']} · {t['blog']}", post["description"], url(lang, post["slug"]), alternates,
                 body, "../", og_type="article")
@@ -299,17 +449,27 @@ def article(lang, posts, index):
 
 def index_page(lang, posts):
     t = TEXT[lang]
-    items = "\n".join(
-        f'<li><a href="{post["slug"]}/"><span class="num">{n:02d}</span><span><strong>{e(post["title"])}</strong>'
-        f'<small>{e(post["description"])}</small><small class="meta">{long_date(post["date"], lang)} · '
-        f'{t["minutes"].format(n=post["minutes"])}</small></span></a></li>'
-        for n, post in enumerate(posts, start=1))
+    def card(n, post):
+        stat = ""
+        if post.get("stat"):
+            stat = (f'<span class="card-stat"><strong>{e(post["stat"])}</strong>'
+                    f'<small>{e(post.get("stat_label") or "")}</small></span>')
+        return (f'<li class="card"><a href="{post["slug"]}/">{stat}<span class="card-num">{n:02d}</span>'
+                f'<strong class="card-title">{e(post["title"])}</strong><small>{e(post["description"])}</small>'
+                f'<small class="meta">{long_date(post["date"], lang)} · {t["minutes"].format(n=post["minutes"])}'
+                f"</small></a></li>")
+
+    items = "\n".join(card(n, post) for n, post in enumerate(posts, start=1))
+    facts = "".join(f'<div class="stat"><strong>{value}</strong><span>{label}</span></div>' for value, label in t["facts"])
     body = f"""<section class="intro">
+<div>
 <p class="kicker">{t['kicker']}</p>
 <h1>{t['blog']}</h1>
 <p class="lede">{t['lede']}</p>
+</div>
+<div class="stats intro-stats">{facts}</div>
 </section>
-<ol class="posts">
+<ol class="cards">
 {items}
 </ol>"""
     alternates = {code: url(code) for code in LANGS}
@@ -365,41 +525,39 @@ def build(source, site):
 
 
 STYLE = """:root { --ink: #14202d; --soft: #4a5868; --muted: #5f6b78; --navy: #0b2540; --brand: #1d5ea8;
-  --mint: #1de9b6; --line: #e3e9f0; --paper: #f9fbfd; --code: #eef3f8; }
+  --mint: #1de9b6; --line: #e3e9f0; --paper: #f9fbfd; --card: #ffffff; --code: #eef3f8;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.7 'DM Sans', Arial, sans-serif; }
 a { color: var(--brand); text-underline-offset: 3px; }
-a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 2px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 2px; }
 .bar { background: linear-gradient(140deg, #060f1f 0%, #0b2540 50%, #072e28 100%); color: #fff; }
-.bar-inner { max-width: 1024px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 8px 24px;
+.bar-inner { max-width: 1160px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 8px 24px;
   align-items: center; justify-content: space-between; }
 .bar a { color: rgba(255, 255, 255, 0.72); text-decoration: none; }
 .bar a:hover, .bar nav a[aria-current="page"] { color: #1de9b6; }
-.bar .bar-name { color: #fff; }
+.bar .bar-name { color: #fff; font: 800 1.05rem/1.2 'Bricolage Grotesque', Arial, sans-serif; letter-spacing: -0.01em; }
 .bar a:focus-visible { outline-color: #fff; }
-.bar-name { font: 800 1.05rem/1.2 'Bricolage Grotesque', Arial, sans-serif; letter-spacing: -0.01em; }
 .bar nav { display: flex; flex-wrap: wrap; gap: 4px 18px; font-weight: 500; }
-main { max-width: 720px; margin: 0 auto; padding: 48px 20px 24px; }
+main { max-width: 1160px; margin: 0 auto; padding: 48px 24px 24px; }
 h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', Arial, sans-serif; color: var(--navy); letter-spacing: -0.02em;
   line-height: 1.15; text-wrap: balance; }
-h1 { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; margin: 6px 0 12px; }
-h2 { font-size: 1.6rem; font-weight: 800; margin: 2.2em 0 0.5em; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; margin: 6px 0 12px; }
+h2 { font-size: 1.65rem; font-weight: 800; margin: 2.2em 0 0.5em; }
 h3 { font-size: 1.25rem; font-weight: 600; margin: 1.8em 0 0.4em; }
 h4 { font-size: 1.05rem; font-weight: 600; margin: 1.5em 0 0.3em; }
-h2, h3, h4 { scroll-margin-top: 16px; }
+h2, h3, h4 { scroll-margin-top: 24px; }
 p, ul, ol, blockquote, pre, .table-wrap { margin: 0 0 1.1em; }
 li { margin: 0.3em 0; }
-.kicker { margin: 0; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--muted); }
+.kicker { margin: 0; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .kicker a { color: inherit; }
 .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.4em; }
-.lede { font-size: 1.2rem; line-height: 1.55; color: var(--soft); }
+.lede { font-size: 1.22rem; line-height: 1.55; color: var(--soft); }
 .post .lede { padding-bottom: 1.2em; border-bottom: 1px solid var(--line); }
 blockquote { margin-left: 0; padding: 2px 0 2px 18px; border-left: 3px solid var(--mint); color: var(--soft); }
 blockquote p:last-child { margin-bottom: 0; }
-code { font: 0.88em/1.5 ui-monospace, 'SF Mono', Menlo, monospace; background: var(--code); padding: 0.1em 0.35em;
-  border-radius: 4px; }
+code { font: 0.88em/1.5 ui-monospace, 'SF Mono', Menlo, monospace; background: var(--code); padding: 0.1em 0.35em; border-radius: 4px; }
 pre { background: var(--navy); color: #e6eef7; padding: 16px 18px; border-radius: 8px; overflow-x: auto; }
 pre code { background: none; padding: 0; color: inherit; font-size: 0.85rem; }
 .table-wrap { overflow-x: auto; }
@@ -408,30 +566,121 @@ th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var
 th { font-weight: 500; color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 img { max-width: 100%; height: auto; border-radius: 8px; }
-.posts { list-style: none; padding: 0; margin: 32px 0; border-top: 1px solid var(--line); }
-.posts li { margin: 0; border-bottom: 1px solid var(--line); }
-.posts a { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 20px 0; color: inherit;
-  text-decoration: none; }
-.posts a:hover strong { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
-.posts .num { font: 800 1.1rem/1.4 'Bricolage Grotesque', Arial, sans-serif; color: var(--brand); text-align: left; }
-.posts strong { display: block; font: 600 1.25rem/1.3 'Bricolage Grotesque', Arial, sans-serif; color: var(--navy); }
-.posts small { display: block; color: var(--soft); font-size: 0.97rem; margin-top: 4px; }
-.posts small.meta { color: var(--muted); font-size: 0.85rem; margin: 6px 0 0; }
-.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 48px 0 16px; padding-top: 20px;
-  border-top: 1px solid var(--line); }
+
+/* index */
+.intro { display: grid; gap: 32px; align-items: center; margin-bottom: 40px; }
+.intro h1 { font-size: clamp(2.6rem, 7vw, 4.2rem); }
+.intro .lede { max-width: 38em; margin-bottom: 0; }
+.intro-stats { margin: 0; }
+.cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 20px; }
+.card { margin: 0; }
+.card a { position: relative; display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 26px 26px 22px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+.card a:hover { border-color: #b9cde3; box-shadow: 0 14px 30px -18px rgba(11, 37, 64, 0.35); transform: translateY(-2px); }
+.card-stat { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 6px;
+  border-bottom: 1px solid var(--line); }
+.card-stat strong { font: 800 2.4rem/1 'Bricolage Grotesque', Arial, sans-serif; color: var(--brand); letter-spacing: -0.03em; }
+.card-stat small { color: var(--muted); font-size: 0.88rem; line-height: 1.35; }
+.card-num { font: 800 0.85rem/1 'Bricolage Grotesque', Arial, sans-serif; color: var(--muted); letter-spacing: 0.08em; }
+.card-title { font: 600 1.35rem/1.25 'Bricolage Grotesque', Arial, sans-serif; color: var(--navy); }
+.card a:hover .card-title { color: var(--brand); }
+.card small { color: var(--soft); font-size: 0.97rem; line-height: 1.55; }
+.card small.meta { margin: auto 0 0; padding-top: 8px; color: var(--muted); font-size: 0.85rem; }
+
+/* article */
+.article-layout { display: grid; gap: 40px; }
+.article-main { min-width: 0; max-width: 760px; }
+.side { display: none; }
+.side-title { margin: 0 0 10px; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.side ol { list-style: none; margin: 0 0 32px; padding: 0; font-size: 0.9rem; line-height: 1.4; }
+.side li { margin: 0; }
+.side a { display: block; padding: 6px 0 6px 12px; border-left: 2px solid var(--line); color: var(--soft); text-decoration: none; }
+.side a:hover { color: var(--brand); border-left-color: var(--brand); }
+.series a { display: grid; grid-template-columns: 26px 1fr; padding-left: 12px; }
+.series span { font-weight: 600; color: var(--muted); }
+.series li[aria-current="page"] a { color: var(--navy); font-weight: 600; border-left-color: var(--mint); }
+
+/* components */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 1.6em 0; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.stat strong { display: block; font: 800 2rem/1.1 'Bricolage Grotesque', Arial, sans-serif; color: var(--brand); letter-spacing: -0.02em; }
+.stat span { display: block; margin-top: 6px; color: var(--soft); font-size: 0.9rem; line-height: 1.4; }
+.callout { margin: 1.6em 0; padding: 16px 20px; border-radius: 12px; background: #eef6ff; border: 1px solid #d4e5f8; }
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout-label { margin: 0 0 4px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); }
+.callout-fabricante { background: #fff6ec; border-color: #f6dfc4; }
+.callout-fabricante .callout-label { color: #a0510f; }
+.callout-ojo { background: #fff1f1; border-color: #f4d3d3; }
+.callout-ojo .callout-label { color: #b3261e; }
+.callout-clave { background: #eafaf5; border-color: #c4ecdf; }
+.callout-clave .callout-label { color: #0b6e55; }
+.steps { list-style: none; counter-reset: step; padding: 0; margin: 1.6em 0; display: grid; gap: 12px; }
+.steps li { counter-increment: step; position: relative; margin: 0; padding: 16px 18px 16px 56px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 12px; }
+.steps li::before { content: counter(step); position: absolute; left: 16px; top: 16px; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--navy); color: #fff; font: 700 0.85rem/26px 'DM Sans', Arial, sans-serif; text-align: center; }
+.steps strong { display: block; font-family: 'Bricolage Grotesque', Arial, sans-serif; color: var(--navy); }
+.steps span { display: block; color: var(--soft); font-size: 0.95rem; line-height: 1.5; }
+.chart { margin: 1.8em 0; padding: 20px 22px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.chart figcaption { margin-bottom: 14px; }
+.chart figcaption strong { display: block; font: 600 1.05rem/1.3 'Bricolage Grotesque', Arial, sans-serif; color: var(--navy); }
+.chart figcaption span { display: block; margin-top: 2px; font-size: 0.85rem; color: var(--muted); }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; padding: 0; font-size: 0.85rem; color: var(--soft); }
+.legend li { margin: 0; display: flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.s1 { background: var(--s1); } .s2 { background: var(--s2); } .s3 { background: var(--s3); }
+.bar-rows { display: grid; gap: 12px; }
+.bar-row { display: grid; grid-template-columns: minmax(7rem, 30%) 1fr; gap: 14px; align-items: center; }
+.bar-label { font-size: 0.9rem; line-height: 1.3; color: var(--ink); }
+.bars { display: grid; gap: 3px; min-width: 0; }
+.bar-line { display: flex; align-items: center; gap: 8px; min-height: 22px; }
+.bar-line .bar { display: block; height: 18px; width: calc(var(--w) * 0.78%); min-width: 2px; border-radius: 0 4px 4px 0; background: var(--s1); }
+.bar-line .bar.s2 { background: var(--s2); } .bar-line .bar.s3 { background: var(--s3); }
+.bar-line:hover .bar { filter: brightness(0.92); }
+.val { font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.stack-bar { display: flex; gap: 2px; height: 28px; margin-bottom: 12px; }
+.seg { display: block; width: calc(var(--w) * 1%); }
+.seg:first-child { border-radius: 4px 0 0 4px; } .seg:last-child { border-radius: 0 4px 4px 0; }
+.stack-total { margin: 0 0 6px; font-size: 0.9rem; color: var(--soft); }
+.chart details { margin-top: 12px; font-size: 0.88rem; }
+.chart summary { cursor: pointer; color: var(--brand); width: fit-content; }
+.chart details table { margin-top: 8px; }
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 48px 0 16px; padding-top: 20px; border-top: 1px solid var(--line); }
 .pager a { display: block; text-decoration: none; font: 600 1.05rem/1.35 'Bricolage Grotesque', Arial, sans-serif; }
 .pager a:hover { text-decoration: underline; }
 .pager small { display: block; font: 500 0.8rem/1.4 'DM Sans', Arial, sans-serif; color: var(--muted);
   text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
 .pager .next { grid-column: 2; text-align: right; }
 .all { font-size: 0.95rem; }
-.foot { max-width: 720px; margin: 0 auto; padding: 24px 20px 48px; color: var(--muted); font-size: 0.85rem;
-  border-top: 1px solid var(--line); }
+.foot { max-width: 1160px; margin: 24px auto 0; padding: 24px 24px 48px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); }
+
+@media (min-width: 760px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards .card:first-child { grid-column: 1 / -1; }
+  .cards .card:first-child .card-title { font-size: 1.7rem; }
+}
+@media (min-width: 980px) {
+  .intro { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .intro-stats { grid-template-columns: 1fr; }
+  .cards .card:first-child a { display: grid; grid-template-columns: 200px 1fr; column-gap: 32px; align-content: start; }
+  .cards .card:first-child .card-stat { grid-row: 1 / span 5; flex-direction: column; gap: 8px; padding: 0 32px 0 0;
+    margin: 0; border-bottom: 0; border-right: 1px solid var(--line); }
+  .cards .card:first-child .card-stat strong { font-size: 3.4rem; }
+}
+@media (min-width: 1080px) {
+  .article-layout { grid-template-columns: 240px minmax(0, 760px); gap: 64px; justify-content: center; }
+  .side { display: block; position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; padding-top: 8px; }
+}
 @media (max-width: 560px) {
   main { padding-top: 32px; }
   .pager { grid-template-columns: 1fr; }
   .pager .next { grid-column: 1; text-align: left; }
+  .chart { padding: 16px 14px 10px; }
+  .bar-row { grid-template-columns: 1fr; gap: 4px; }
 }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card a { transition: none; } }
 """
 
 

@@ -2,6 +2,8 @@
 title: How I built an honest benchmark for coding models
 description: Hidden tests, a blind judge, fixed rules and a reference solution. Why an HTML to-do list does not tell you whether a model can really code.
 date: 2026-12-08
+stat: 117
+stat_label: runs, each with hidden tests and a blind judge
 order: 5
 ---
 Every time a new model comes out, someone asks it for an HTML to-do list and posts the result. They all come out fine. That is why they are useless.
@@ -37,12 +39,29 @@ The tasks are grouped by the role the model plays.
 
 Each task has a reference solution that I wrote with Claude Code (Opus 5.5) under my direction, and reviewed and approved as what I would deliver. It is the key to everything: **I do not measure whether the code "works", but how far it lands from code a team would put into production.**
 
+```stats
+5 | tasks, in two roles: developer and architect
+12 | seeded faults in the fixing tasks
+3 | repetitions per model and task
+23 | verifiable decisions in the reference plan
+```
+
 ## The same conditions for everyone
 
 - Each model runs locally, with llama-swap and the Splash engine, on an M5 Max with 128 GB.
 - It works with the Pi agent **with no extensions, no skills and no memory**. I measure the model, not the scaffolding.
 - Each run starts from a clean clone that does not contain the reference, with the same prompt and the same 60-minute limit.
 - Three repetitions per model and task, one at a time. A local model is not deterministic: a single run is an anecdote.
+
+## The path of every run
+
+```steps
+Clean clone | The task's repository, without the reference, with the same prompt for everyone.
+The model works | With the bare Pi agent, locally, with a 60-minute limit.
+Automatic checks | Build, hidden tests, structure, scope, SQL efficiency and seeded faults.
+Blind judge | Three readings that compare the change with the reference without knowing which model made it.
+Fixed rules | The verdict comes from thresholds written before seeing any result.
+```
 
 ## First, checks that have no opinion
 
@@ -59,7 +78,9 @@ Before anyone gives an opinion, each run goes through automatic checks:
 
 A frontier model (Claude Sonnet 5.5) compares each change with the reference **without knowing which model wrote it**, three times per run, on correctness, readability, minimality and conventions. A 3 means "same as the reference".
 
-And one rule that is not negotiable: **the judge never overrides a check**. If something fails a check, it fails, whatever the judge says.
+```callout clave
+**The judge never overrides a check.** If something fails a check, it fails, whatever the judge says.
+```
 
 ## And a plan, how is it scored?
 

@@ -34,6 +34,9 @@
 </div>
 </header>
 <main>
+<div class="article-layout">
+<aside class="side"><nav class="toc" aria-label="En este artículo"><p class="side-title">En este artículo</p><ol><li><a href="#1-los-pesos-el-modelo-es-un-fichero-muy-grande">1. Los pesos: el modelo es un fichero muy grande</a></li><li><a href="#2-la-cuantizacion-menos-bits-mas-velocidad-algo-de-calidad">2. La cuantización: menos bits, más velocidad, algo de calidad</a></li><li><a href="#3-el-contexto-y-la-cache-kv-la-memoria-que-nadie-te-cuenta">3. El contexto y la caché KV: la memoria que nadie te cuenta</a></li><li><a href="#4-la-memoria-unificada-la-ventaja-del-mac-con-letra-pequena">4. La memoria unificada: la ventaja del Mac, con letra pequeña</a></li><li><a href="#5-la-decodificacion-especulativa-el-truco-de-los-2x">5. La decodificación especulativa: el truco de los «2x»</a></li><li><a href="#el-mapa-mental">El mapa mental</a></li></ol></nav><nav class="series" aria-label="La serie"><p class="side-title">La serie</p><ol><li><a href="../ia-local-para-que-sirve/"><span>01</span>IA en local: para qué sirve y para qué no</a></li><li aria-current="page"><a href="../como-funciona-un-modelo-local/"><span>02</span>Cómo funciona un modelo local por dentro</a></li><li><a href="../motores-de-inferencia-en-mac/"><span>03</span>Motores de inferencia en Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash y MTPLX</a></li><li><a href="../mismo-modelo-distinto-resultado/"><span>04</span>Mismo modelo, distinto resultado: fine-tunes, cuantización y adaptadores</a></li><li><a href="../como-construi-un-bench-honesto/"><span>05</span>Cómo construí un benchmark honesto para modelos de código</a></li></ol></nav></aside>
+<div class="article-main">
 <article class="post">
 <p class="kicker"><a href="../">Blog</a> · Parte 2 de 5</p>
 <h1>Cómo funciona un modelo local por dentro</h1>
@@ -53,6 +56,7 @@
 <h2 id="2-la-cuantizacion-menos-bits-mas-velocidad-algo-de-calidad">2. La cuantización: menos bits, más velocidad, algo de calidad</h2>
 <p>Los pesos se entrenan con 16 bits por número. Cuantizar es guardarlos con menos: 8, 6, 4 bits. El fichero ocupa menos y el motor lee menos por token, así que va más rápido.</p>
 <p>Mis números con el mismo modelo de 27B: unos <strong>26 tokens por segundo a 8 bits frente a unos 49 a 4 bits</strong>. Casi el doble.</p>
+<figure class="chart" role="group" aria-label="Mismo modelo de 27B, dos cuantizaciones"><figcaption><strong>Mismo modelo de 27B, dos cuantizaciones</strong><span>Mi medición, agosto de 2026</span></figcaption><div class="bar-rows"><div class="bar-row"><span class="bar-label">4 bits</span><div class="bars"><div class="bar-line"><span class="bar s1" style="--w:100.0" title="4 bits · Mismo modelo de 27B, dos cuantizaciones: 49 tok/s"></span><span class="val">49 tok/s</span></div></div></div><div class="bar-row"><span class="bar-label">8 bits</span><div class="bars"><div class="bar-line"><span class="bar s1" style="--w:53.1" title="8 bits · Mismo modelo de 27B, dos cuantizaciones: 26 tok/s"></span><span class="val">26 tok/s</span></div></div></div></div><details><summary>Ver los datos</summary><div class="table-wrap"><table><thead><tr><th></th><th class="num">tok/s</th></tr></thead><tbody><tr><td>4 bits</td><td class="num">49 tok/s</td></tr><tr><td>8 bits</td><td class="num">26 tok/s</td></tr></tbody></table></div></details></figure>
 <p>¿Y la calidad? Depende, y hay que medirlo. Con Inkling 2 Mini comparé la versión de 8 bits con la de 4 bits en una revisión a ciegas: la de 8 bits no fue mejor y decodificaba un 30 % más lenta (75 frente a 108 tokens por segundo). Me quedé con la de 4.</p>
 <p>Lo que he aprendido:</p>
 <ul>
@@ -64,32 +68,29 @@
 <p>Esta es la que más problemas me ha dado.</p>
 <p>Cuando el modelo lee tu conversación, guarda para cada token unos vectores (las claves y valores, la «caché KV») para no recalcularlos. Esa caché <strong>crece con cada token de contexto</strong>, y en sesiones de agente, donde el contexto supera fácilmente los 100.000 tokens, puede pesar tanto como el propio modelo.</p>
 <p>La fórmula es sencilla: 2 (clave y valor) × capas de atención completa × cabezas KV × tamaño de cabeza × bytes por número. Con mis modelos sale:</p>
-<div class="table-wrap"><table>
-<thead><tr><th>Modelo</th><th class="num">Caché KV por token</th></tr></thead>
-<tbody>
-<tr><td>Qwen 3.8 27B (denso)</td><td class="num">64 KB</td></tr>
-<tr><td>Inkling 2 Mini</td><td class="num">48 KB</td></tr>
-<tr><td>Qwen 4 35B-A3B</td><td class="num">22 KB</td></tr>
-</tbody>
-</table></div>
+<figure class="chart" role="group" aria-label="Caché KV por token de contexto"><figcaption><strong>Caché KV por token de contexto</strong><span>Calculado con los metadatos de cada modelo (f16)</span></figcaption><div class="bar-rows"><div class="bar-row"><span class="bar-label">Qwen 3.8 27B (denso)</span><div class="bars"><div class="bar-line"><span class="bar s1" style="--w:100.0" title="Qwen 3.8 27B (denso) · Caché KV por token de contexto: 64 KB"></span><span class="val">64 KB</span></div></div></div><div class="bar-row"><span class="bar-label">Inkling 2 Mini</span><div class="bars"><div class="bar-line"><span class="bar s1" style="--w:75.0" title="Inkling 2 Mini · Caché KV por token de contexto: 48 KB"></span><span class="val">48 KB</span></div></div></div><div class="bar-row"><span class="bar-label">Qwen 4 35B-A3B (MoE)</span><div class="bars"><div class="bar-line"><span class="bar s1" style="--w:34.4" title="Qwen 4 35B-A3B (MoE) · Caché KV por token de contexto: 22 KB"></span><span class="val">22 KB</span></div></div></div></div><details><summary>Ver los datos</summary><div class="table-wrap"><table><thead><tr><th></th><th class="num">KB</th></tr></thead><tbody><tr><td>Qwen 3.8 27B (denso)</td><td class="num">64 KB</td></tr><tr><td>Inkling 2 Mini</td><td class="num">48 KB</td></tr><tr><td>Qwen 4 35B-A3B (MoE)</td><td class="num">22 KB</td></tr></tbody></table></div></details></figure>
 <p>A 200.000 tokens, la diferencia entre 64 KB y 22 KB por token son unos 8 GB de memoria. Los modelos modernos ahorran usando atención completa solo en algunas capas (en Qwen 3.8 27B, 16 de 64), y por eso la caché es mucho menor de lo que dirían sus 27B.</p>
-<p>La lección práctica: <strong>cuando calcules si un modelo te cabe, suma pesos más caché KV a tu contexto real</strong>, no solo el tamaño del fichero. Yo me equivoqué en esto: con Splash llegué a concluir que 256.000 tokens no cabían, y luego me di cuenta de que había confundido la memoria compartida del motor con lo que necesita cada sesión. Sí cabían.</p>
+<p>La lección práctica: <strong>cuando calcules si un modelo te cabe, suma pesos más caché KV a tu contexto real</strong>, no solo el tamaño del fichero. Así queda Qwen 3.8 27B en una sesión de agente de 200.000 tokens:</p>
+<figure class="chart stack" role="group" aria-label="Qwen 3.8 27B a 4 bits con 200.000 tokens de contexto"><figcaption><strong>Qwen 3.8 27B a 4 bits con 200.000 tokens de contexto</strong><span>Pesos y borrador de mis fichas de memoria; caché KV a 64 KB por token</span></figcaption><div class="stack-bar"><span class="seg s1" style="--w:48.8" title="Pesos: 16,1 GB"></span><span class="seg s2" style="--w:39.7" title="Caché KV: 13,1 GB"></span><span class="seg s3" style="--w:11.5" title="Borrador: 3,8 GB"></span></div><ul class="legend"><li><i class="sw s1"></i>Pesos · 16,1 GB</li><li><i class="sw s2"></i>Caché KV · 13,1 GB</li><li><i class="sw s3"></i>Borrador · 3,8 GB</li></ul><p class="stack-total">Total: <strong>33 GB</strong></p></figure>
+<p>El fichero dice 16 GB; la sesión real pide el doble. Yo me equivoqué en esto: con Splash llegué a concluir que 256.000 tokens no cabían, y luego me di cuenta de que había confundido la memoria compartida del motor con lo que necesita cada sesión. Sí cabían.</p>
 <h2 id="4-la-memoria-unificada-la-ventaja-del-mac-con-letra-pequena">4. La memoria unificada: la ventaja del Mac, con letra pequeña</h2>
 <p>En un Mac con Apple Silicon, la CPU y la GPU comparten la misma memoria (<a href="https://developer.apple.com/videos/play/wwdc2025/315/" target="_blank" rel="noopener">Apple</a>). No hay que copiar el modelo a una tarjeta gráfica con 24 GB: con 128 GB puedes cargar modelos que en un PC necesitarían varias GPU.</p>
 <p>La letra pequeña:</p>
 <ul>
 <li><strong>Todo compite por la misma memoria</strong>: el modelo, la caché KV, el navegador, Docker, tu IDE.</li>
-<li><strong>macOS reserva por defecto en torno al 75 % para la GPU.</strong> En 128 GB son unos 96 GB. Un modelo de 90 GB necesita subir ese límite (<code>sudo sysctl iogpu.wired_limit_mb=...</code>) o acabará usando swap. Casi nunca lo mencionan en los vídeos.</li>
 <li><strong>No te fíes del monitor de actividad.</strong> <code>ps</code> me decía que Splash usaba 16-19 GB; las métricas del propio motor decían 51,5 GB. Los pesos se mapean desde disco y no cuentan como memoria del proceso. Mira las métricas del motor.</li>
 </ul>
+<aside class="callout callout-ojo"><p class="callout-label">Ojo</p><p><strong>macOS reserva por defecto en torno al 75 % de la memoria para la GPU.</strong> En 128 GB son unos 96 GB. Un modelo de 90 GB necesita subir ese límite (<code>sudo sysctl iogpu.wired_limit_mb=...</code>) o acabará usando swap. Casi nunca lo mencionan en los vídeos.</p></aside>
 <h2 id="5-la-decodificacion-especulativa-el-truco-de-los-2x">5. La decodificación especulativa: el truco de los «2x»</h2>
 <p>Generar texto es secuencial: un token detrás de otro. La decodificación especulativa (<a href="https://arxiv.org/abs/2211.17192" target="_blank" rel="noopener">Leviathan y otros, 2023</a>) hace trampa sin hacer trampa: un modelo pequeño (el «borrador») propone varios tokens, y el grande los verifica todos a la vez. Si acierta, has generado varios tokens por el precio de uno. El resultado es idéntico al que habría dado el modelo grande solo.</p>
+<ol class="steps"><li><strong>El borrador propone</strong><span>Un modelo pequeño escribe varios tokens seguidos (Splash propone 7 por paso).</span></li><li><strong>El grande verifica</strong><span>El modelo grande comprueba todos esos tokens en una sola pasada.</span></li><li><strong>Se queda lo acertado</strong><span>Los tokens buenos se aceptan de golpe; desde el primer fallo, sigue el grande.</span></li></ol>
 <p>Hay dos sabores:</p>
 <ul>
 <li><strong>Borrador aparte</strong>: un modelo pequeño entrenado para imitar al grande. Splash trae uno por modelo (en mis fichas: 3,8 GB para Qwen 3.8 27B, 1 GB para Inkling).</li>
 <li><strong>MTP (predicción multitoken)</strong>: el propio modelo trae cabezas extra que predicen varios tokens (<a href="https://arxiv.org/abs/2404.19737" target="_blank" rel="noopener">Gloeckle y otros, 2024</a>). MTPLX vive de esto.</li>
 </ul>
-<p>En la práctica, la ganancia depende de cuánto acierte el borrador. En una sesión larga de agente medí una tasa de aceptación del 32 %: unos 3,2 tokens por cada pasada de verificación. Bien, pero lejos de los «hasta 3x» de los anuncios. Cuando leas una cifra de velocidad de un motor, pregunta siempre con qué contexto se midió.</p>
+<aside class="callout callout-medido"><p class="callout-label">Lo que medí</p><p>En una sesión larga de agente, con 147.000 tokens de contexto, el borrador acertó el <strong>32 %</strong> de lo que propuso: unos 3,2 tokens por cada pasada de verificación. Bien, pero lejos de los «hasta 3x» de los anuncios.</p></aside>
+<p>Cuando leas una cifra de velocidad de un motor, pregunta siempre con qué contexto se midió.</p>
 <h2 id="el-mapa-mental">El mapa mental</h2>
 <p>Si te quedas con una cosa:</p>
 <ul>
@@ -101,6 +102,8 @@
 </article>
 <nav class="pager" aria-label="Todos los artículos"><a class="prev" href="../ia-local-para-que-sirve/"><small>Anterior</small>IA en local: para qué sirve y para qué no</a><a class="next" href="../motores-de-inferencia-en-mac/"><small>Siguiente</small>Motores de inferencia en Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash y MTPLX</a></nav>
 <p class="all"><a href="../">← Todos los artículos</a></p>
+</div>
+</div>
 </main>
 <footer class="foot">
 <p>Escrito por una persona; los datos salen del benchmark y de mis notas. · <a href="../feed.xml">RSS</a> · <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener">LinkedIn</a></p>

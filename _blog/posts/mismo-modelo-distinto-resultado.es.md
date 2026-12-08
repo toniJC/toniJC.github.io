@@ -2,6 +2,8 @@
 title: "Mismo modelo, distinto resultado: fine-tunes, cuantización y adaptadores"
 description: En mi benchmark hay modelos que «parecen el mismo» y no rinden igual. Qué cambia de verdad entre ellos, con los datos medidos.
 date: 2026-12-08
+stat: 6,1 min
+stat_label: frente a 14,1: mismo resultado, menos de la mitad de tiempo
 order: 4
 ---
 Cuando publiqué los resultados de [mi benchmark](/bench/), la pregunta más repetida fue: «¿Pero Inkling 2 Mini y Swift-Inkling 2 Mini no son el mismo modelo?». Y otra: «¿Por qué hay tres Qwen 4 35B-A3B?».
@@ -12,7 +14,13 @@ Primero, una aclaración importante. **En mi benchmark no cambia el motor**: las
 
 ## Caso 1: el fine-tune que no cambia la calidad y sí la velocidad
 
-**Inkling 2 Mini** y **Swift-Inkling 2 Mini** comparten arquitectura: las mismas 24 capas, la misma mezcla de expertos, la misma caché KV por token. La diferencia es que Swift-Inkling es un **fine-tune con aprendizaje por refuerzo** sobre Inkling, hecho para que piense menos sin perder calidad. Su autor anuncia la misma puntuación en un benchmark de código con un 30 % menos de tokens. Eso es lo que dice el fabricante; esto es lo que medí yo, con las cinco tareas y tres repeticiones de cada una:
+**Inkling 2 Mini** y **Swift-Inkling 2 Mini** comparten arquitectura: las mismas 24 capas, la misma mezcla de expertos, la misma caché KV por token. La diferencia es que Swift-Inkling es un **fine-tune con aprendizaje por refuerzo** sobre Inkling, hecho para que piense menos sin perder calidad.
+
+```callout fabricante
+Su autor anuncia la misma puntuación en un benchmark de código con un 30 % menos de tokens.
+```
+
+Esto es lo que medí yo, con las cinco tareas y tres repeticiones de cada una:
 
 | | Inkling 2 Mini | Swift-Inkling 2 Mini |
 |---|---:|---:|
@@ -23,6 +31,14 @@ Primero, una aclaración importante. **En mi benchmark no cambia el motor**: las
 | Velocidad de salida | 97 tok/s | 118 tok/s |
 | Veredicto como arquitecto (plan) | no apto | a fondo |
 
+```chart
+title: Tiempo mediano por tarea
+unit: min
+source: Mi benchmark, cinco tareas, tres repeticiones por tarea
+Inkling 2 Mini | 14.1
+Swift-Inkling 2 Mini | 6.1
+```
+
 **Misma calidad, menos de la mitad de tiempo.** El fine-tune hace exactamente lo que promete: el modelo llega a la misma solución dando menos vueltas. Y como planificador mejora un escalón.
 
 Lo que **no** cambia el fine-tune es su punto ciego. En la tarea de arreglar fallos, Swift-Inkling arregla los de comportamiento y deja siempre los mismos tres de calidad: código duplicado, un comentario que miente y un método con un nombre que incumple las convenciones. Siempre los mismos tres en las tres repeticiones. Es un rasgo del modelo base, y el ajuste no lo toca.
@@ -31,14 +47,18 @@ Lo que **no** cambia el fine-tune es su punto ciego. En la tarea de arreglar fal
 
 **Qwen 4 35B-A3B** aparece en dos formatos: un GGUF y una conversión a MLX de 4 bits. Mismos pesos de origen, distinta conversión. En papel deberían rendir parecido. Comparo solo la tarea que hicieron los dos, implementar una funcionalidad nueva en una API .NET existente, con tres repeticiones cada uno:
 
-| | GGUF | MLX 4 bits |
-|---|---:|---:|
-| Cercanía a la referencia | 94 % | 67 % |
-| Tests ocultos | 100 % | 49 % |
-| Chequeos estructurales | 98 % | 71 % |
-| Velocidad de salida | 184 tok/s | 254 tok/s |
+```chart
+title: Qwen 4 35B-A3B, mismo motor, dos formatos
+unit: %
+max: 100
+series: GGUF, MLX 4 bits
+source: Tarea de implementar préstamos, tres repeticiones por formato
+Cercanía a la referencia | 94 | 67
+Tests ocultos | 100 | 49
+Chequeos estructurales | 98 | 71
+```
 
-La versión MLX es más rápida generando, pero se pierde por el camino. Sumando sus ejecuciones y las de la variante del caso 3, **5 de 6 se quedaron pensando** hasta agotar el límite de 32.768 tokens de salida sin terminar el código. El GGUF, con el mismo enunciado y en el mismo motor, terminó.
+La versión MLX es más rápida generando (254 tokens por segundo frente a 184), pero se pierde por el camino. Sumando sus ejecuciones y las de la variante del caso 3, **5 de 6 se quedaron pensando** hasta agotar el límite de 32.768 tokens de salida sin terminar el código. El GGUF, con el mismo enunciado y en el mismo motor, terminó.
 
 ¿Por qué? Lo honesto es decir que no lo he aislado. Las dos conversiones no son idénticas: describen el modelo de forma distinta (la MLX separa la capa de predicción multitoken) y la cuantización de 4 bits de MLX no es la «K» de un GGUF (lo explico en [la parte 2](../como-funciona-un-modelo-local/)). Cualquiera de esas diferencias puede bastar para que un modelo que razona mucho pierda el hilo. Lo que sí puedo afirmar es el resultado: **mismo nombre, mismo motor, distinto modelo en la práctica.**
 
@@ -46,7 +66,19 @@ La versión MLX es más rápida generando, pero se pierde por el camino. Sumando
 
 La tercera variante, **Qwen 4 «looped»**, añade a la versión MLX un adaptador que repite un bloque de capas tres veces, la idea de «pensar más profundo sin más parámetros». Cuesta más memoria por token (38 KB de caché KV frente a 22) y prometía mejores respuestas con menos tokens.
 
-En mi benchmark: **34 % de cercanía y 0 % de tests ocultos.** No entregó una solución que funcionara en ninguna de sus tres ejecuciones. Con las reglas fijas del benchmark, no apto, igual que la versión MLX.
+En mi benchmark: **34 % de cercanía y 0 % de tests ocultos.**
+
+```chart
+title: Las tres variantes de Qwen 4 35B-A3B
+unit: %
+max: 100
+source: Cercanía a la referencia en la tarea de implementar préstamos
+GGUF | 94
+MLX 4 bits | 67
+MLX 4 bits + adaptador «looped» | 34
+```
+
+No entregó una solución que funcionara en ninguna de sus tres ejecuciones. Con las reglas fijas del benchmark, no apto, igual que la versión MLX.
 
 Esto no quiere decir que la técnica no sirva. Quiere decir que este adaptador, sobre esta conversión, en tareas de agente largas, no funciona. Y que un anuncio de «mejor con menos» hay que medirlo en tu caso antes de creérselo.
 
