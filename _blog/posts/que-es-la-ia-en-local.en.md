@@ -4,6 +4,7 @@ description: An AI model that runs on your own computer, offline and with no quo
 date: 2026-12-08
 stat: 80%
 stat_label: of what people ask ChatGPT is guidance, looking things up or writing
+cover_alt: A huge golden hammer on display in a museum case next to a magnifying glass; beside it, on a wooden table, a plain hammer wired to a laptop has just driven a nail into a board.
 order: 0
 ---
 When someone says "I use AI" they almost always mean they open ChatGPT, Claude or Gemini in the browser. That is a **frontier model**: each company's most powerful one, running in its data centers, and you send it every question over the internet.

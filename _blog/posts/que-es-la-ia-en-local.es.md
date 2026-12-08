@@ -4,6 +4,7 @@ description: Un modelo de IA que corre en tu propio ordenador, sin internet y si
 date: 2026-12-08
 stat: 80 %
 stat_label: de lo que se pide a ChatGPT es orientación, buscar información o escribir
+cover_alt: Un martillo de oro enorme expuesto en una vitrina de museo junto a una lupa; al lado, sobre una mesa de madera, un martillo sencillo conectado a un portátil acaba de clavar un clavo en una tabla.
 order: 0
 ---
 Cuando alguien dice «uso IA» casi siempre quiere decir que abre ChatGPT, Claude o Gemini en el navegador. Eso es un **modelo frontera**: el más potente de cada empresa, que corre en sus centros de datos y al que le mandas cada pregunta por internet.
