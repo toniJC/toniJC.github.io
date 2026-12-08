@@ -80,5 +80,6 @@ That last point is, in fact, the combination that works best for me: a big model
 3. [Inference engines on a Mac](../motores-de-inferencia-en-mac/): LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX. What each is and when to use it.
 4. [Same model, different result](../mismo-modelo-distinto-resultado/): why two models that "look the same" perform differently.
 5. [How I built an honest benchmark](../como-construi-un-bench-honesto/): hidden tests, a blind judge, and why an HTML to-do list tells you nothing.
+6. [If I started from scratch](../si-empezara-de-cero/): why I would start by leaning on a cloud model that installs, explains and answers every question.
 
 Everything here comes from my notes and my own measurements, with dates. If a figure is the vendor's, I say so.

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>If I started from scratch: learn local AI with a frontier model at your side · The Small Print</title>
+<meta name="description" content="Paradoxical as it sounds in a series about local AI, my advice for getting started is to pay for a cloud model subscription. Let it install, explain and answer every question while you learn by doing.">
+<meta name="author" content="Antonio Junquera Criado">
+<link rel="canonical" href="https://tonijc.github.io/letra-pequena/en/si-empezara-de-cero/">
+<link rel="alternate" hreflang="es" href="https://tonijc.github.io/letra-pequena/si-empezara-de-cero/"><link rel="alternate" hreflang="en" href="https://tonijc.github.io/letra-pequena/en/si-empezara-de-cero/"><link rel="alternate" hreflang="x-default" href="https://tonijc.github.io/letra-pequena/si-empezara-de-cero/">
+<link rel="alternate" type="application/rss+xml" title="The Small Print · Antonio Junquera Criado" href="https://tonijc.github.io/letra-pequena/en/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="If I started from scratch: learn local AI with a frontier model at your side · The Small Print">
+<meta property="og:description" content="Paradoxical as it sounds in a series about local AI, my advice for getting started is to pay for a cloud model subscription. Let it install, explain and answer every question while you learn by doing.">
+<meta property="og:url" content="https://tonijc.github.io/letra-pequena/en/si-empezara-de-cero/">
+<meta property="og:image" content="https://tonijc.github.io/images/principal.jpeg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap">
+<link rel="stylesheet" href="/letra-pequena/style.css">
+</head>
+<body>
+<header class="bar">
+<div class="bar-inner">
+<a class="bar-name" href="/">Antonio Junquera Criado</a>
+<nav aria-label="The Small Print">
+<a href="/">CV</a>
+<a href="/letra-pequena/en/" aria-current="false">The Small Print</a>
+<a href="/bench/en/">Benchmark</a>
+<a href="/letra-pequena/si-empezara-de-cero/" hreflang="es" lang="es">Español</a>
+</nav>
+</div>
+</header>
+<main>
+<div class="article-layout">
+<aside class="side"><nav class="toc" aria-label="In this article"><p class="side-title">In this article</p><ol><li><a href="#the-paradox">The paradox</a></li><li><a href="#my-method-in-five-steps">My method, in five steps</a></li><li><a href="#what-it-saved-me">What it saved me</a></li><li><a href="#where-it-gets-things-wrong-and-why-that-teaches-too">Where it gets things wrong, and why that teaches too</a></li><li><a href="#what-about-privacy">What about privacy?</a></li><li><a href="#what-it-costs">What it costs</a></li><li><a href="#where-i-would-start-tomorrow">Where I would start tomorrow</a></li></ol></nav><nav class="series" aria-label="The series"><p class="side-title">The series</p><ol><li><a href="../ia-local-para-que-sirve/"><span>01</span>Local AI: what it is good for, and what it is not</a></li><li><a href="../como-funciona-un-modelo-local/"><span>02</span>How a local model works inside</a></li><li><a href="../motores-de-inferencia-en-mac/"><span>03</span>Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX</a></li><li><a href="../mismo-modelo-distinto-resultado/"><span>04</span>Same model, different result: fine-tunes, quantization and adapters</a></li><li><a href="../como-construi-un-bench-honesto/"><span>05</span>How I built an honest benchmark for coding models</a></li><li aria-current="page"><a href="../si-empezara-de-cero/"><span>06</span>If I started from scratch: learn local AI with a frontier model at your side</a></li></ol></nav></aside>
+<div class="article-main">
+<article class="post">
+<p class="kicker"><a href="../">The Small Print</a> · Part 6 of 6</p>
+<h1>If I started from scratch: learn local AI with a frontier model at your side</h1>
+<p class="meta">By Antonio Junquera Criado · <time datetime="2026-12-08">December 8, 2026</time> · 3 min read</p>
+<p class="lede">Paradoxical as it sounds in a series about local AI, my advice for getting started is to pay for a cloud model subscription. Let it install, explain and answer every question while you learn by doing.</p>
+
+<p>Five articles about models that run on your own Mac, and the advice I close the series with is this: <strong>to get started with local AI, lean on a cloud model.</strong></p>
+<p>It sounds like a contradiction. It is not.</p>
+<h2 id="the-paradox">The paradox</h2>
+<p>Everything in this series I learned by downloading models, installing engines, wrestling with config files and measuring. Had I done it alone, searching forums and watching videos, it would have taken me months longer. And many of those hours would not have been learning: they would have been fighting a wrong path or a parameter nobody explains.</p>
+<p>I did not do it alone. Every step I took with a frontier AI assistant at my side (in my case, Claude), and for about €20 a month I had something I did not have before: <strong>someone who installs, explains and answers every question the moment it comes up</strong>, without judging whether the question is silly.</p>
+<p>That is not outsourcing the learning. It is learning by doing, with a tutor that never gets tired.</p>
+<h2 id="my-method-in-five-steps">My method, in five steps</h2>
+<ol class="steps"><li><strong>Check the promise</strong><span>Before installing anything, I ask it to read the announcement and tell me what real benefit I would get on my machine and which part is marketing.</span></li><li><strong>Let it install and configure</strong><span>Download the model, the engine, the config file, the service. It does the work; I read every step.</span></li><li><strong>Ask every question</strong><span>Why this parameter, what this cache is, why it is slow. Every answer is a lesson made to measure.</span></li><li><strong>Measure before you believe</strong><span>One test with your model, your context and your task is worth more than any chart in an announcement.</span></li><li><strong>Distrust what you cannot check</strong><span>Including what the assistant tells you. You lead; it executes.</span></li></ol>
+<h2 id="what-it-saved-me">What it saved me</h2>
+<p>A few examples from these seven months:</p>
+<ul>
+<li><strong>Splash, the day I found it.</strong> Reading the announcement, separating what was measured from what was promised, installing, configuring and testing it, all in one conversation. The first real session ran 53 turns without an error.</li>
+<li><strong>llama-swap.</strong> The file that defines which model loads, with which command, with which context and under which alias. We set it up together, and I understood every line because I asked about every line.</li>
+<li><strong>The <a href="/bench/en/">benchmark</a> itself.</strong> The harness that runs the tasks, the <span class="term" tabindex="0" aria-describedby="term-hidden-tests">hidden tests<span class="term-def" role="tooltip" id="term-hidden-tests">Tests the model does not see while it works. They only run at the end, to check its solution.</span></span>, the checks and the blind judge was built this way: I decided what to measure and how, and it wrote the code, which I reviewed.</li>
+</ul>
+<h2 id="where-it-gets-things-wrong-and-why-that-teaches-too">Where it gets things wrong, and why that teaches too</h2>
+<p>The assistant is not an oracle, and that is exactly why it works as a method.</p>
+<ul>
+<li><strong>My first Ollama measurement said it was 10 times faster than <span class="term" tabindex="0" aria-describedby="term-mlx">MLX<span class="term-def" role="tooltip" id="term-mlx">Apple&#x27;s framework to run and train models on its chips, and the model format it uses.</span></span>.</strong> It was false. Asking "why is the number this good?" is what uncovered the causes: the requests were identical, so I was measuring the <span class="term" tabindex="0" aria-describedby="term-prefix-cache">prefix cache<span class="term-def" role="tooltip" id="term-prefix-cache">Reuses the work done on the start of a request when it matches an earlier one, so it is not read again.</span></span> and not the real work, and a network bug was causing retries. I tell the story in <a href="../motores-de-inferencia-en-mac/">part 3</a>.</li>
+<li><strong>In the draft of this very series,</strong> a sentence said macOS <em>reserves</em> 75% of memory for the GPU. It is the other way round: it is a cap on what the GPU can use. I caught it while reading, and it is fixed in <a href="../como-funciona-un-modelo-local/">part 2</a>.</li>
+</ul>
+<aside class="callout callout-clave"><p class="callout-label">The key idea</p><p>The assistant speeds you up; you lead. <strong>If you do not understand what it did, it is not finished yet:</strong> ask until you do.</p></aside>
+<h2 id="what-about-privacy">What about privacy?</h2>
+<p>In <a href="../ia-local-para-que-sirve/">part 1</a> I say privacy is one of the best reasons to use local models. There is no contradiction, as long as you keep two things apart:</p>
+<aside class="callout callout-ojo"><p class="callout-label">Watch out</p><p>You ask the cloud assistant about <strong>tools, models and configuration</strong>: which engine to use, how to install it, why it fails. <strong>You do not hand it your client's private code</strong>; that is the local model's job, once it is set up.</p></aside>
+<h2 id="what-it-costs">What it costs</h2>
+<div class="stats"><div class="stat"><strong>€20</strong><span>a month, the entry plan of a provider like Anthropic or OpenAI (December 2026; prices change, check them)</span></div><div class="stat"><strong>€0</strong><span>the engines and models in this series: all free to download</span></div><div class="stat"><strong>1 Mac</strong><span>is the real cost: memory decides which models you can run</span></div></div>
+<p>I use Claude, but the method works just as well with ChatGPT or whichever provider you prefer. What matters is not which one, but how you use it.</p>
+<h2 id="where-i-would-start-tomorrow">Where I would start tomorrow</h2>
+<p>I would open a conversation with an assistant that can work in my terminal and write something like this:</p>
+<pre><code>I want to run a coding model locally on my 64 GB Mac.
+Before installing anything, explain the options I have, what
+each one promises and what real benefit it would bring on my machine.
+Then install and configure it with me, explaining every step.</code></pre>
+<p>And from there, every time something does not add up, a question. When you want to understand what is happening inside, the rest of the series is here: <a href="../como-funciona-un-modelo-local/">how a local model works</a>, <a href="../motores-de-inferencia-en-mac/">which engine to pick</a>, <a href="../mismo-modelo-distinto-resultado/">why the same model gives different results</a> and <a href="../como-construi-un-bench-honesto/">how to measure it for real</a>.</p>
+<p>The best way to learn local AI is not watching videos about local AI. It is setting it up, breaking it and asking why.</p>
+</article>
+<nav class="pager" aria-label="All articles"><a class="prev" href="../como-construi-un-bench-honesto/"><small>Previous</small>How I built an honest benchmark for coding models</a></nav>
+<p class="all"><a href="../">← All articles</a></p>
+</div>
+</div>
+</main>
+<footer class="foot">
+<p>Written by a person; the data comes from the benchmark and my notes. · <a href="../feed.xml">RSS</a> · <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener">LinkedIn</a></p>
+</footer>
+</body>
+</html>

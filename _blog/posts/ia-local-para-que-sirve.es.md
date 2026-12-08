@@ -80,5 +80,6 @@ Ese último punto es, de hecho, la combinación que mejor me funciona: un modelo
 3. [Motores de inferencia en Mac](../motores-de-inferencia-en-mac/): LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash y MTPLX. Qué es cada uno y cuándo usarlo.
 4. [Mismo modelo, distinto resultado](../mismo-modelo-distinto-resultado/): por qué dos modelos que «parecen el mismo» rinden distinto.
 5. [Cómo construí un benchmark honesto](../como-construi-un-bench-honesto/): tests ocultos, juez a ciegas y por qué una lista de tareas en HTML no te dice nada.
+6. [Si empezara de cero](../si-empezara-de-cero/): por qué empezaría apoyándome en un modelo de la nube que instale, explique y responda cada duda.
 
 Todo lo que cuento sale de mis notas y de mediciones propias, con fecha. Si algo es una cifra del fabricante, lo digo.
