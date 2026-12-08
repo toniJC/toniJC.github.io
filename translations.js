@@ -22,6 +22,7 @@ window.TRANSLATIONS = {
     'nav.ai': 'IA',
     'nav.experience': 'Experiencia',
     'nav.bench': 'Benchmark',
+    'nav.blog': 'Blog',
 
     // header
     'header.eyebrow': 'Cloud Architect & Technical Lead',
@@ -194,6 +195,7 @@ window.TRANSLATIONS = {
     'nav.ai': 'AI',
     'nav.experience': 'Experience',
     'nav.bench': 'Benchmark',
+    'nav.blog': 'Blog',
 
     // header
     'header.eyebrow': 'Cloud Architect & Technical Lead',
