@@ -459,7 +459,7 @@ def article(lang, posts, index, terms=None):
         toc = f'<nav class="toc" aria-label="{e(t["toc"])}"><p class="side-title">{t["toc"]}</p><ol>{links}</ol></nav>'
     series = "".join(
         f'<li{" aria-current=" + chr(34) + "page" + chr(34) if n == index else ""}><a href="../{other["slug"]}/">'
-        f'<span>{n + 1:02d}</span>{e(other["title"])}</a></li>' for n, other in enumerate(posts))
+        f'<span>{other["order"]:02d}</span>{e(other["title"])}</a></li>' for n, other in enumerate(posts))
     cover = ""
     if post.get("cover"):
         cover = (f'<img class="cover" src="/{SECTION}/covers/{post["slug"]}.webp" alt="{e(post["cover_alt"])}" '
@@ -468,7 +468,7 @@ def article(lang, posts, index, terms=None):
 <aside class="side">{toc}<nav class="series" aria-label="{e(t['series_title'])}"><p class="side-title">{t['series_title']}</p><ol>{series}</ol></nav></aside>
 <div class="article-main">
 <article class="post">
-<p class="kicker"><a href="../">{t['blog']}</a> · {t['series'].format(n=index + 1, total=total)}</p>
+<p class="kicker"><a href="../">{t['blog']}</a> · {t['series'].format(n=post['order'], total=max(other['order'] for other in posts))}</p>
 <h1>{e(post['title'])}</h1>
 <p class="meta">{t['by']} {AUTHOR} · <time datetime="{post['date'].isoformat()}">{long_date(post['date'], lang)}</time> · {t['minutes'].format(n=post['minutes'])}</p>
 <p class="lede">{e(post['description'])}</p>
@@ -502,7 +502,7 @@ def index_page(lang, posts):
                 f'<small class="meta">{long_date(post["date"], lang)} · {t["minutes"].format(n=post["minutes"])}'
                 f"</small></a></li>")
 
-    items = "\n".join(card(n, post) for n, post in enumerate(posts, start=1))
+    items = "\n".join(card(post["order"], post) for post in posts)
     facts = "".join(f'<div class="stat"><strong>{value}</strong><span>{label}</span></div>' for value, label in t["facts"])
     body = f"""<section class="intro">
 <div>
@@ -734,10 +734,10 @@ img { max-width: 100%; height: auto; border-radius: 8px; }
 @media (min-width: 980px) {
   .intro { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
   .intro-stats { grid-template-columns: 1fr; }
-  .cards .card:first-child a, .cards .card:last-child:nth-child(even):has(.card-img) a { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 36px;
+  .cards .card:first-child:has(.card-img) a, .cards .card:last-child:nth-child(even):has(.card-img) a { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 36px;
     align-content: center; }
-  .cards .card:first-child a > :not(.card-img), .cards .card:last-child:nth-child(even):has(.card-img) a > :not(.card-img) { grid-column: 2; }
-  .cards .card:first-child .card-img, .cards .card:last-child:nth-child(even):has(.card-img) .card-img { grid-column: 1; grid-row: 1 / span 6; width: calc(100% + 26px); height: calc(100% + 48px);
+  .cards .card:first-child:has(.card-img) a > :not(.card-img), .cards .card:last-child:nth-child(even):has(.card-img) a > :not(.card-img) { grid-column: 2; }
+  .cards .card:first-child:has(.card-img) .card-img, .cards .card:last-child:nth-child(even):has(.card-img) .card-img { grid-column: 1; grid-row: 1 / span 6; width: calc(100% + 26px); height: calc(100% + 48px);
     aspect-ratio: auto; margin: -26px 0 -22px -26px; border-radius: 13px 0 0 13px; }
   .cards .card:first-child .card-stat strong, .cards .card:last-child:nth-child(even) .card-stat strong { font-size: 3rem; }
 }

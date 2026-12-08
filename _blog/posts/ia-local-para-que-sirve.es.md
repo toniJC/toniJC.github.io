@@ -52,6 +52,8 @@ Peor modelo local | 18.5
 
 La conclusión que apunté ese día sigue en pie: ningún modelo local llega al nivel del original, y la calidad de código requiere revisión, humana o de un juez, sea cual sea el modelo.
 
+Ahora bien, que no llegue al nivel del mejor no es ningún drama. Esto es código que tiene que pasar una revisión profesional, lo más exigente que le puedes pedir. Para casi todo lo que la gente hace a diario con IA (escribir, resumir, traducir, preguntar) no hace falta el mejor martillo del mercado; lo explico en [la parte 0](../que-es-la-ia-en-local/).
+
 **Para contextos enormes en el motor equivocado.** Con uno de los motores que probé, las sesiones largas de agente se caían a partir de unos 110.000 tokens: el pico de memoria llegó a 206 GB en una máquina de 128. El mismo modelo en otro motor aguanta 147.000 tokens sin despeinarse. El motor importa tanto como el modelo; lo cuento en [la parte 3](../motores-de-inferencia-en-mac/).
 
 **Para modelos gigantes.** Con 128 GB se quedan fuera los modelos de cientos de miles de millones de parámetros. Y la trampa clásica es meterlos a la fuerza con cuantizaciones de 1 o 2 bits: rinden peor que un modelo mediano bien cuantizado. Lo que cuenta es parámetros por bits reales, no el número grande del nombre.
@@ -74,6 +76,8 @@ Mi respuesta, hoy:
 Ese último punto es, de hecho, la combinación que mejor me funciona: un modelo grande en la nube para pensar, uno local para ejecutar. Con un buen plan delante, los modelos locales se salen menos del camino: en mi benchmark, Swift-Inkling 2 Mini pasa de un 2 a un 4 sobre 4 en minimalidad cuando sigue el plan.
 
 ## Lo que viene en la serie
+
+Si es tu primer contacto con la IA en local, empieza por [la parte 0: qué es y por qué merece la pena](../que-es-la-ia-en-local/). Después:
 
 1. Esto que acabas de leer.
 2. [Cómo funciona un modelo local por dentro](../como-funciona-un-modelo-local/): pesos, cuantización, contexto y por qué la memoria se va donde se va.

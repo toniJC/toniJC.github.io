@@ -7,7 +7,7 @@ stat_label: al mes por un tutor que instala, explica y responde cada duda
 cover_alt: Una persona monta un pequeño robot en su escritorio mientras una figura verde luminosa, sentada en una nube, consulta un libro y la guía; las preguntas que surgen se convierten en bombillas.
 order: 6
 ---
-Cinco artículos hablando de modelos que corren en tu propio Mac, y el consejo con el que cierro la serie es este: **para empezar con la IA local, apóyate en un modelo de la nube.**
+Seis artículos hablando de modelos que corren en tu propio Mac, y el consejo con el que cierro la serie es este: **para empezar con la IA local, apóyate en un modelo de la nube.**
 
 Suena a contradicción. No lo es.
 

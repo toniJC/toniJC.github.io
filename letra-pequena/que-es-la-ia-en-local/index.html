@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qué es la IA en local y por qué merece la pena · La letra pequeña</title>
+<meta name="description" content="Un modelo de IA que corre en tu propio ordenador, sin internet y sin cuotas. Qué te da frente a un modelo frontera de la nube, qué no, y por qué para casi todo lo que haces a diario no necesitas el mejor martillo del mercado.">
+<meta name="author" content="Antonio Junquera Criado">
+<link rel="canonical" href="https://tonijc.github.io/letra-pequena/que-es-la-ia-en-local/">
+<link rel="alternate" hreflang="es" href="https://tonijc.github.io/letra-pequena/que-es-la-ia-en-local/"><link rel="alternate" hreflang="en" href="https://tonijc.github.io/letra-pequena/en/que-es-la-ia-en-local/"><link rel="alternate" hreflang="x-default" href="https://tonijc.github.io/letra-pequena/que-es-la-ia-en-local/">
+<link rel="alternate" type="application/rss+xml" title="La letra pequeña · Antonio Junquera Criado" href="https://tonijc.github.io/letra-pequena/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Qué es la IA en local y por qué merece la pena · La letra pequeña">
+<meta property="og:description" content="Un modelo de IA que corre en tu propio ordenador, sin internet y sin cuotas. Qué te da frente a un modelo frontera de la nube, qué no, y por qué para casi todo lo que haces a diario no necesitas el mejor martillo del mercado.">
+<meta property="og:url" content="https://tonijc.github.io/letra-pequena/que-es-la-ia-en-local/">
+<meta property="og:image" content="https://tonijc.github.io/images/principal.jpeg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap">
+<link rel="stylesheet" href="/letra-pequena/style.css">
+</head>
+<body>
+<header class="bar">
+<div class="bar-inner">
+<a class="bar-name" href="/">Antonio Junquera Criado</a>
+<nav aria-label="La letra pequeña">
+<a href="/">CV</a>
+<a href="/letra-pequena/" aria-current="false">La letra pequeña</a>
+<a href="/bench/">Benchmark</a>
+<a href="/letra-pequena/en/que-es-la-ia-en-local/" hreflang="en" lang="en">English</a>
+</nav>
+</div>
+</header>
+<main>
+<div class="article-layout">
+<aside class="side"><nav class="toc" aria-label="En este artículo"><p class="side-title">En este artículo</p><ol><li><a href="#como-es-posible">Cómo es posible</a></li><li><a href="#que-te-da-frente-a-un-modelo-frontera">Qué te da frente a un modelo frontera</a></li><li><a href="#el-martillo-y-el-clavo">El martillo y el clavo</a></li><li><a href="#lo-honesto-donde-si-se-nota">Lo honesto: dónde sí se nota</a></li><li><a href="#que-necesitas-para-empezar">Qué necesitas para empezar</a></li></ol></nav><nav class="series" aria-label="La serie"><p class="side-title">La serie</p><ol><li aria-current="page"><a href="../que-es-la-ia-en-local/"><span>00</span>Qué es la IA en local y por qué merece la pena</a></li><li><a href="../ia-local-para-que-sirve/"><span>01</span>IA en local: para qué sirve y para qué no</a></li><li><a href="../como-funciona-un-modelo-local/"><span>02</span>Cómo funciona un modelo local por dentro</a></li><li><a href="../motores-de-inferencia-en-mac/"><span>03</span>Motores de inferencia en Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash y MTPLX</a></li><li><a href="../mismo-modelo-distinto-resultado/"><span>04</span>Mismo modelo, distinto resultado: fine-tunes, cuantización y adaptadores</a></li><li><a href="../como-construi-un-bench-honesto/"><span>05</span>Cómo construí un benchmark honesto para modelos de código</a></li><li><a href="../si-empezara-de-cero/"><span>06</span>Si empezara de cero: aprende IA local con un modelo frontera a tu lado</a></li></ol></nav></aside>
+<div class="article-main">
+<article class="post">
+<p class="kicker"><a href="../">La letra pequeña</a> · Parte 0 de 6</p>
+<h1>Qué es la IA en local y por qué merece la pena</h1>
+<p class="meta">Por Antonio Junquera Criado · <time datetime="2026-12-08">8 de diciembre de 2026</time> · 4 min de lectura</p>
+<p class="lede">Un modelo de IA que corre en tu propio ordenador, sin internet y sin cuotas. Qué te da frente a un modelo frontera de la nube, qué no, y por qué para casi todo lo que haces a diario no necesitas el mejor martillo del mercado.</p>
+
+<p>Cuando alguien dice «uso IA» casi siempre quiere decir que abre ChatGPT, Claude o Gemini en el navegador. Eso es un <strong>modelo frontera</strong>: el más potente de cada empresa, que corre en sus centros de datos y al que le mandas cada pregunta por internet.</p>
+<p>La <strong>IA en local</strong> es lo mismo, pero en tu máquina. Te descargas el modelo (un fichero grande, de varios gigas), lo arrancas con un programa en tu ordenador y le hablas igual que a ChatGPT. La diferencia es que nada sale de tu equipo.</p>
+<p>Esta serie cuenta lo que he aprendido haciéndolo durante siete meses. Este capítulo es la puerta de entrada: qué es, qué te da, qué no, y por qué creo que a la mayoría de la gente le basta.</p>
+<h2 id="como-es-posible">Cómo es posible</h2>
+<p>Hay empresas y laboratorios que publican sus modelos <strong>con los pesos abiertos</strong>: puedes descargarlos y ejecutarlos donde quieras. Qwen, de Alibaba, o los de Mistral son ejemplos conocidos. No son los más grandes de cada casa, pero los hay de todos los tamaños, y los medianos ya caben en un portátil con memoria suficiente.</p>
+<p>Para usarlos necesitas dos cosas:</p>
+<ul>
+<li><strong>El modelo</strong>, que es el fichero con lo que ha aprendido.</li>
+<li><strong>Un motor</strong>, el programa que lo hace funcionar en tu máquina: LM Studio, Ollama y otros. En <a href="../motores-de-inferencia-en-mac/">la parte 3</a> los comparo uno a uno.</li>
+</ul>
+<h2 id="que-te-da-frente-a-un-modelo-frontera">Qué te da frente a un modelo frontera</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>IA en local</th><th>Modelo frontera en la nube</th></tr></thead>
+<tbody>
+<tr><td>Privacidad</td><td>Nada sale de tu máquina</td><td>Tus datos viajan al proveedor</td></tr>
+<tr><td>Coste</td><td>Gratis una vez tienes el equipo</td><td>Suscripción o pago por uso</td></tr>
+<tr><td>Límites</td><td>Ninguno: úsalo cuanto quieras</td><td>Cuotas y límites de uso</td></tr>
+<tr><td>Sin conexión</td><td>Funciona en un avión</td><td>Necesita internet</td></tr>
+<tr><td>Estabilidad</td><td>El modelo no cambia si tú no lo cambias</td><td>El proveedor lo actualiza o lo retira</td></tr>
+<tr><td>Calidad en lo más difícil</td><td>Por debajo</td><td>Lo mejor que existe</td></tr>
+<tr><td>Puesta en marcha</td><td>Hay que instalar y configurar</td><td>Abrir el navegador</td></tr>
+</tbody>
+</table></div>
+<p>Lo importante es la columna de la izquierda: <strong>tus datos, tu coste, tus reglas.</strong> Para un desarrollador que trabaja con código de clientes, o para cualquiera que no quiera mandar sus documentos a un tercero, eso no es un detalle.</p>
+<h2 id="el-martillo-y-el-clavo">El martillo y el clavo</h2>
+<p>Ahora la pregunta que todo el mundo hace: ¿no es peor?</p>
+<p>En lo más difícil, sí. Pero mira para qué usa la gente la IA. Un estudio de OpenAI con varios economistas analizó cómo se usa ChatGPT de verdad, a partir de 1,5 millones de conversaciones (<a href="https://www.nber.org/papers/w34255" target="_blank" rel="noopener">NBER, 2025</a>):</p>
+<div class="stats"><div class="stat"><strong>80 %</strong><span>de las conversaciones son pedir orientación práctica, buscar información o escribir</span></div><div class="stat"><strong>2 de 3</strong><span>peticiones de escritura son mejorar un texto que ya existe, no crear uno nuevo</span></div><div class="stat"><strong>4,2 %</strong><span>de los mensajes son de programación</span></div></div>
+<p>Resumir un documento, redactar un correo, traducir, explicar algo que no entiendes, mejorar un texto. Son las mismas tareas que ya se hacían hace dos años, y para ellas no necesitas el modelo más potente del mercado.</p>
+<aside class="callout callout-clave"><p class="callout-label">La idea clave</p><p><strong>No necesitas el mejor martillo del mercado para clavar un clavo de 25 céntimos.</strong> Con el martillo del chino, te vale. El martillo caro se nota en los trabajos difíciles, no en colgar un cuadro.</p></aside>
+<h2 id="lo-honesto-donde-si-se-nota">Lo honesto: dónde sí se nota</h2>
+<p>No te voy a vender que lo local lo hace todo igual. Yo lo uso para programar, que es justo donde más se nota la diferencia, y lo he medido.</p>
+<p>En una revisión a ciegas de código, dos jueces puntuaron la solución de referencia, escrita con un modelo frontera, con un 27 y un 28 sobre 30. Los modelos locales que probé se quedaron entre 18,5 y 21,5. Funcionaban, aprobaban los tests, pero un revisor exigente les ponía pegas que al de referencia no le ponía.</p>
+<p>Así que la respuesta tiene dos lados:</p>
+<ul>
+<li><strong>Para lo cotidiano</strong> (escribir, resumir, traducir, preguntar), un modelo local en tu máquina cubre la necesidad de la mayoría.</li>
+<li><strong>Para trabajo exigente,</strong> como código que tiene que pasar una revisión profesional, el modelo frontera todavía marca la diferencia. Y la combinación que mejor me funciona es usar los dos: el grande para pensar, el local para ejecutar. Lo cuento en <a href="../ia-local-para-que-sirve/">la parte 1</a>.</li>
+</ul>
+<h2 id="que-necesitas-para-empezar">Qué necesitas para empezar</h2>
+<ul>
+<li><strong>Un ordenador con memoria.</strong> Es lo que decide qué modelos puedes usar: el modelo tiene que caber entero en ella. En un Mac con Apple Silicon, la memoria es compartida y se aprovecha muy bien; lo explico en <a href="../como-funciona-un-modelo-local/">la parte 2</a>.</li>
+<li><strong>Un motor</strong> para descargarlo y arrancarlo. Para empezar sin terminal, LM Studio.</li>
+<li><strong>Ganas de trastear.</strong> O, mejor, un asistente que te ayude a montarlo: es lo que propongo en <a href="../si-empezara-de-cero/">la parte 6</a>.</li>
+</ul>
+<p>A partir de aquí, la serie va de lo general a lo concreto: para qué sirve y para qué no, cómo funciona por dentro, qué motor elegir, por qué el mismo modelo rinde distinto según cómo lo uses y cómo medirlo de verdad.</p>
+</article>
+<nav class="pager" aria-label="Todos los artículos"><a class="next" href="../ia-local-para-que-sirve/"><small>Siguiente</small>IA en local: para qué sirve y para qué no</a></nav>
+<p class="all"><a href="../">← Todos los artículos</a></p>
+</div>
+</div>
+</main>
+<footer class="foot">
+<p>Escrito por una persona; los datos salen del benchmark y de mis notas. · <a href="../feed.xml">RSS</a> · <a href="https://www.linkedin.com/in/antonio-junquera-criado-41988910a/" target="_blank" rel="noopener">LinkedIn</a></p>
+</footer>
+</body>
+</html>

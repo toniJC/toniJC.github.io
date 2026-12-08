@@ -298,6 +298,16 @@ class BuildTests(unittest.TestCase):
         self.assertIn('class="term"', self.read("letra-pequena", "uno", "index.html"))
         self.assertNotIn("term-def", self.read("letra-pequena", "feed.xml"))
 
+    def test_a_part_zero_keeps_its_number_and_the_rest_keep_theirs(self):
+        write(os.path.join(self.src, "cero.es.md"), post("Cero", "2026-12-08", 0))
+        write(os.path.join(self.src, "cero.en.md"), post("Zero", "2026-12-08", 0))
+        build.build(self.src, self.site, self.covers)
+        self.assertIn("Parte 0 de 2", self.read("letra-pequena", "cero", "index.html"))
+        self.assertIn("Parte 1 de 2", self.read("letra-pequena", "uno", "index.html"))
+        index = self.read("letra-pequena", "index.html")
+        self.assertLess(index.index('<span class="card-num">00</span>'), index.index('<span class="card-num">01</span>'))
+        self.assertIn("<span>00</span>Cero", self.read("letra-pequena", "dos", "index.html"))
+
     def test_a_removed_post_disappears(self):
         os.remove(os.path.join(self.src, "dos.es.md"))
         os.remove(os.path.join(self.src, "dos.en.md"))

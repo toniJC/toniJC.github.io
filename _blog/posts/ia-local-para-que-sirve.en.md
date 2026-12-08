@@ -52,6 +52,8 @@ Worst local model | 18.5
 
 The conclusion I wrote down that day still holds: no local model reaches the level of the original, and code quality needs review, by a human or a judge, whatever the model.
 
+That said, not reaching the level of the best is no drama. This is code that has to pass a professional review, the most demanding thing you can ask of it. For almost everything people do with AI day to day (writing, summarizing, translating, asking) you do not need the best hammer on the market; I explain it in [part 0](../que-es-la-ia-en-local/).
+
 **Huge contexts on the wrong engine.** With one of the engines I tried, long agent sessions crashed from about 110,000 tokens: memory peaked at 206 GB on a 128 GB machine. The same model on another engine handles 147,000 tokens without breaking a sweat. The engine matters as much as the model; I cover it in [part 3](../motores-de-inferencia-en-mac/).
 
 **Giant models.** With 128 GB, models with hundreds of billions of parameters are out. And the classic trap is squeezing them in with 1- or 2-bit quantization: they perform worse than a mid-size model quantized well. What counts is parameters times real bits, not the big number in the name.
@@ -74,6 +76,8 @@ My answer, today:
 That last point is, in fact, the combination that works best for me: a big model in the cloud to think, a local one to execute. With a good plan in front of them, local models stray less: in my benchmark, Swift-Inkling 2 Mini goes from 2 to 4 out of 4 on minimality when it follows the plan.
 
 ## What is coming in the series
+
+If this is your first contact with local AI, start with [part 0: what it is and why it is worth it](../que-es-la-ia-en-local/). Then:
 
 1. What you just read.
 2. [How a local model works inside](../como-funciona-un-modelo-local/): weights, quantization, context, and why memory goes where it goes.
