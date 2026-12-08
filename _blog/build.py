@@ -1,9 +1,9 @@
-"""Builds the blog at /blog from the Markdown posts in _blog/posts.
+"""Builds "La letra pequeña" (the site's articles) at /letra-pequena from the Markdown posts in _blog/posts.
 
 Each post is a pair of files, <slug>.es.md and <slug>.en.md, with a front matter of title, description, date
 (YYYY-MM-DD) and order (its place in the series). The generator writes, per language, one page per post, an index and
-an RSS feed, plus the shared stylesheet, and lists every blog page in the site's sitemap.xml. Spanish lives at /blog/
-and English at /blog/en/.
+an RSS feed, plus the shared stylesheet, and lists every blog page in the site's sitemap.xml. Spanish lives at
+/letra-pequena/ and English at /letra-pequena/en/.
 
 Only the standard library: the Markdown is a small subset (headings, paragraphs, lists, quotes, fenced code, tables,
 images, links, bold, italic and inline code), and raw HTML in a post is escaped, never passed through.
@@ -21,14 +21,15 @@ SITE = "https://tonijc.github.io"
 LANGS = ("es", "en")
 FIELDS = ("title", "description", "date", "order")
 AUTHOR = "Antonio Junquera Criado"
+SECTION = "letra-pequena"
 
 TEXT = {
     "es": {
-        "blog": "Blog", "cv": "CV", "bench": "Benchmark", "switch": "English", "switch_lang": "en",
+        "blog": "La letra pequeña", "cv": "CV", "bench": "Benchmark", "switch": "English", "switch_lang": "en",
         "kicker": "IA en local, con datos",
-        "lede": ("Lo que he aprendido ejecutando modelos de IA en mi propio Mac: cómo funcionan por dentro, qué motor "
-                 "usar para cada cosa y qué esperar de ellos, con números medidos en tareas .NET reales y no en "
-                 "demos."),
+        "lede": ("IA en local: lo que los anuncios no cuentan, medido en mi Mac. Cómo funcionan los modelos por "
+                 "dentro, qué motor usar para cada cosa y qué esperar de ellos, con números de tareas .NET reales y "
+                 "no de demos."),
         "minutes": "{n} min de lectura", "series": "Parte {n} de {total}", "next": "Siguiente", "prev": "Anterior",
         "all": "Todos los artículos", "feed": "RSS", "by": "Por",
         "toc": "En este artículo", "series_title": "La serie",
@@ -39,10 +40,11 @@ TEXT = {
                    "octubre", "noviembre", "diciembre"),
     },
     "en": {
-        "blog": "Blog", "cv": "CV", "bench": "Benchmark", "switch": "Español", "switch_lang": "es",
+        "blog": "The Small Print", "cv": "CV", "bench": "Benchmark", "switch": "Español", "switch_lang": "es",
         "kicker": "Local AI, with data",
-        "lede": ("What I have learned running AI models on my own Mac: how they work inside, which engine to use for "
-                 "what, and what to expect from them, with numbers measured on real .NET tasks rather than demos."),
+        "lede": ("Local AI: what the announcements leave out, measured on my Mac. How models work inside, which "
+                 "engine to use for what, and what to expect from them, with numbers from real .NET tasks rather "
+                 "than demos."),
         "minutes": "{n} min read", "series": "Part {n} of {total}", "next": "Next", "prev": "Previous",
         "all": "All articles", "feed": "RSS", "by": "By",
         "toc": "In this article", "series_title": "The series",
@@ -342,7 +344,7 @@ def load(directory):
 # --- Pages -----------------------------------------------------------------------------------------------------------
 
 def base(lang):
-    return "/blog/" if lang == "es" else "/blog/en/"
+    return f"/{SECTION}/" if lang == "es" else f"/{SECTION}/en/"
 
 
 def url(lang, slug=None):
@@ -360,7 +362,7 @@ def e(value):
 
 def page(lang, title, description, canonical, alternates, body, root, og_type="website"):
     """One page: head with canonical, hreflang and Open Graph; the site bar; the body; the footer. `root` is the
-    relative path from the page to /blog/."""
+    relative path from the page to the section root."""
     t = TEXT[lang]
     links = "".join(f'<link rel="alternate" hreflang="{code}" href="{href}">' for code, href in alternates.items())
     other = t["switch_lang"]
@@ -385,7 +387,7 @@ def page(lang, title, description, canonical, alternates, body, root, og_type="w
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap">
-<link rel="stylesheet" href="/blog/style.css">
+<link rel="stylesheet" href="/{SECTION}/style.css">
 </head>
 <body>
 <header class="bar">
@@ -489,10 +491,10 @@ def feed(lang, posts):
 
 
 def sitemap(path, posts):
-    """Replaces the blog entries of sitemap.xml with the current ones, each with its two language versions."""
+    """Replaces the section's entries (and those of its old /blog/ address) in sitemap.xml with the current ones, each with its two language versions."""
     with open(path, encoding="utf-8") as file:
         text = file.read()
-    text = re.sub(r"  <url><loc>https://tonijc\.github\.io/blog/.*?</url>\n", "", text)
+    text = re.sub(rf"  <url><loc>https://tonijc\.github\.io/(?:blog|{SECTION})/.*?</url>\n", "", text)
     pairs = [(url("es"), url("en"))] + [(url("es", post["slug"]), url("en", post["slug"])) for post in posts["es"]]
     entries = "".join(
         f'  <url><loc>{loc}</loc><xhtml:link rel="alternate" hreflang="es" href="{es}"/>'
@@ -510,7 +512,7 @@ def write(path, text):
 
 def build(source, site):
     posts = load(source)
-    out = os.path.join(site, "blog")
+    out = os.path.join(site, SECTION)
     if os.path.isdir(out):
         shutil.rmtree(out)
     for lang in LANGS:

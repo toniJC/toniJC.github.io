@@ -180,20 +180,20 @@ class BuildTests(unittest.TestCase):
             return file.read()
 
     def test_article_pages_in_both_languages(self):
-        es, en = self.read("blog", "uno", "index.html"), self.read("blog", "en", "uno", "index.html")
+        es, en = self.read("letra-pequena", "uno", "index.html"), self.read("letra-pequena", "en", "uno", "index.html")
         self.assertIn('<html lang="es">', es)
         self.assertIn("<h1>Primero</h1>", es)
         self.assertIn('<html lang="en">', en)
         self.assertIn("<h1>First</h1>", en)
-        self.assertIn('hreflang="en" href="https://tonijc.github.io/blog/en/uno/"', es)
-        self.assertIn('<link rel="canonical" href="https://tonijc.github.io/blog/uno/">', es)
+        self.assertIn('hreflang="en" href="https://tonijc.github.io/letra-pequena/en/uno/"', es)
+        self.assertIn('<link rel="canonical" href="https://tonijc.github.io/letra-pequena/uno/">', es)
         self.assertIn("1 de diciembre de 2026", es)
         self.assertIn("December 1, 2026", en)
 
     def test_article_has_a_table_of_contents(self):
         write(os.path.join(self.src, "uno.es.md"), post("Primero", "2026-12-01", 1, body="## Uno\n\n## Dos\n\n## Tres"))
         build.build(self.src, self.site)
-        page = self.read("blog", "uno", "index.html")
+        page = self.read("letra-pequena", "uno", "index.html")
         self.assertIn('<nav class="toc"', page)
         self.assertIn('<a href="#dos">Dos</a>', page)
 
@@ -201,40 +201,52 @@ class BuildTests(unittest.TestCase):
         write(os.path.join(self.src, "uno.es.md"), post("Primero", "2026-12-01", 1).replace(
             "order: 1", "order: 1\nstat: 2x\nstat_label: más rápido"))
         build.build(self.src, self.site)
-        index = self.read("blog", "index.html")
+        index = self.read("letra-pequena", "index.html")
         self.assertIn('<span class="card-stat"><strong>2x</strong>', index)
         self.assertIn("más rápido", index)
 
     def test_article_links_to_the_next_one(self):
-        self.assertIn('href="../dos/"', self.read("blog", "uno", "index.html"))
+        self.assertIn('href="../dos/"', self.read("letra-pequena", "uno", "index.html"))
 
     def test_index_lists_posts_in_order(self):
-        index = self.read("blog", "index.html")
+        index = self.read("letra-pequena", "index.html")
         self.assertLess(index.index("Primero"), index.index("Segundo"))
         self.assertIn('href="uno/"', index)
-        self.assertIn('href="/blog/en/" hreflang="en"', index)
+        self.assertIn('href="/letra-pequena/en/" hreflang="en"', index)
 
     def test_feed_is_valid_rss(self):
-        feed = ET.fromstring(self.read("blog", "feed.xml"))
+        feed = ET.fromstring(self.read("letra-pequena", "feed.xml"))
         items = feed.findall("./channel/item")
         self.assertEqual([item.findtext("title") for item in items], ["Segundo", "Primero"])
-        self.assertEqual(items[0].findtext("link"), "https://tonijc.github.io/blog/dos/")
-        ET.fromstring(self.read("blog", "en", "feed.xml"))
+        self.assertEqual(items[0].findtext("link"), "https://tonijc.github.io/letra-pequena/dos/")
+        ET.fromstring(self.read("letra-pequena", "en", "feed.xml"))
 
     def test_sitemap_gets_the_blog_once(self):
         build.build(self.src, self.site)
         sitemap = self.read("sitemap.xml")
         ET.fromstring(sitemap)
-        self.assertEqual(sitemap.count("<loc>https://tonijc.github.io/blog/uno/</loc>"), 1)
-        self.assertEqual(sitemap.count("<loc>https://tonijc.github.io/blog/en/</loc>"), 1)
+        self.assertEqual(sitemap.count("<loc>https://tonijc.github.io/letra-pequena/uno/</loc>"), 1)
+        self.assertEqual(sitemap.count("<loc>https://tonijc.github.io/letra-pequena/en/</loc>"), 1)
         self.assertIn("<loc>https://tonijc.github.io/</loc>", sitemap)
+
+    def test_the_old_blog_entries_leave_the_sitemap(self):
+        path = os.path.join(self.site, "sitemap.xml")
+        old = "  <url><loc>https://tonijc.github.io/blog/uno/</loc></url>\n"
+        write(path, self.read("sitemap.xml").replace("</urlset>", old + "</urlset>"))
+        build.build(self.src, self.site)
+        self.assertNotIn("tonijc.github.io/blog/", self.read("sitemap.xml"))
+
+    def test_the_section_is_called_the_small_print(self):
+        build.build(self.src, self.site)
+        self.assertIn("<h1>La letra pequeña</h1>", self.read("letra-pequena", "index.html"))
+        self.assertIn("<h1>The Small Print</h1>", self.read("letra-pequena", "en", "index.html"))
 
     def test_a_removed_post_disappears(self):
         os.remove(os.path.join(self.src, "dos.es.md"))
         os.remove(os.path.join(self.src, "dos.en.md"))
         build.build(self.src, self.site)
-        self.assertFalse(os.path.exists(os.path.join(self.site, "blog", "dos")))
-        self.assertNotIn("/blog/dos/", self.read("sitemap.xml"))
+        self.assertFalse(os.path.exists(os.path.join(self.site, "letra-pequena", "dos")))
+        self.assertNotIn("/letra-pequena/dos/", self.read("sitemap.xml"))
 
 
 if __name__ == "__main__":

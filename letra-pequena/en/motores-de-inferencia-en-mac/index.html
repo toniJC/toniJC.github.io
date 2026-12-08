@@ -3,33 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX · Blog</title>
+<title>Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX · The Small Print</title>
 <meta name="description" content="I have used almost all of them over seven months, on the same Mac with similar models. What each one is, what I measured, and which I would pick for what.">
 <meta name="author" content="Antonio Junquera Criado">
-<link rel="canonical" href="https://tonijc.github.io/blog/en/motores-de-inferencia-en-mac/">
-<link rel="alternate" hreflang="es" href="https://tonijc.github.io/blog/motores-de-inferencia-en-mac/"><link rel="alternate" hreflang="en" href="https://tonijc.github.io/blog/en/motores-de-inferencia-en-mac/"><link rel="alternate" hreflang="x-default" href="https://tonijc.github.io/blog/motores-de-inferencia-en-mac/">
-<link rel="alternate" type="application/rss+xml" title="Blog · Antonio Junquera Criado" href="https://tonijc.github.io/blog/en/feed.xml">
+<link rel="canonical" href="https://tonijc.github.io/letra-pequena/en/motores-de-inferencia-en-mac/">
+<link rel="alternate" hreflang="es" href="https://tonijc.github.io/letra-pequena/motores-de-inferencia-en-mac/"><link rel="alternate" hreflang="en" href="https://tonijc.github.io/letra-pequena/en/motores-de-inferencia-en-mac/"><link rel="alternate" hreflang="x-default" href="https://tonijc.github.io/letra-pequena/motores-de-inferencia-en-mac/">
+<link rel="alternate" type="application/rss+xml" title="The Small Print · Antonio Junquera Criado" href="https://tonijc.github.io/letra-pequena/en/feed.xml">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX · Blog">
+<meta property="og:title" content="Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX · The Small Print">
 <meta property="og:description" content="I have used almost all of them over seven months, on the same Mac with similar models. What each one is, what I measured, and which I would pick for what.">
-<meta property="og:url" content="https://tonijc.github.io/blog/en/motores-de-inferencia-en-mac/">
+<meta property="og:url" content="https://tonijc.github.io/letra-pequena/en/motores-de-inferencia-en-mac/">
 <meta property="og:image" content="https://tonijc.github.io/images/principal.jpeg">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap">
-<link rel="stylesheet" href="/blog/style.css">
+<link rel="stylesheet" href="/letra-pequena/style.css">
 </head>
 <body>
 <header class="bar">
 <div class="bar-inner">
 <a class="bar-name" href="/">Antonio Junquera Criado</a>
-<nav aria-label="Blog">
+<nav aria-label="The Small Print">
 <a href="/">CV</a>
-<a href="/blog/en/" aria-current="false">Blog</a>
+<a href="/letra-pequena/en/" aria-current="false">The Small Print</a>
 <a href="/bench/en/">Benchmark</a>
-<a href="/blog/motores-de-inferencia-en-mac/" hreflang="es" lang="es">Español</a>
+<a href="/letra-pequena/motores-de-inferencia-en-mac/" hreflang="es" lang="es">Español</a>
 </nav>
 </div>
 </header>
@@ -38,7 +38,7 @@
 <aside class="side"><nav class="toc" aria-label="In this article"><p class="side-title">In this article</p><ol><li><a href="#the-map-in-one-table">The map in one table</a></li><li><a href="#lm-studio-the-way-in">LM Studio: the way in</a></li><li><a href="#ollama-simple-and-now-with-mlx">Ollama: simple, and now with MLX</a></li><li><a href="#llama-cpp-the-one-that-supports-everything">llama.cpp: the one that supports everything</a></li><li><a href="#mlx-and-mlx-lm-the-base-of-almost-everything-on-a-mac">MLX and mlx-lm: the base of almost everything on a Mac</a></li><li><a href="#mtplx-fast-until-it-runs-out-of-memory">MTPLX: fast, until it runs out of memory</a></li><li><a href="#splash-the-one-i-use-today">Splash: the one I use today</a></li><li><a href="#omlx-the-one-i-have-not-tried-and-i-say-so">oMLX: the one I have not tried (and I say so)</a></li><li><a href="#llama-swap-the-glue">llama-swap: the glue</a></li><li><a href="#how-i-would-choose-today">How I would choose today</a></li><li><a href="#sources">Sources</a></li></ol></nav><nav class="series" aria-label="The series"><p class="side-title">The series</p><ol><li><a href="../ia-local-para-que-sirve/"><span>01</span>Local AI: what it is good for, and what it is not</a></li><li><a href="../como-funciona-un-modelo-local/"><span>02</span>How a local model works inside</a></li><li aria-current="page"><a href="../motores-de-inferencia-en-mac/"><span>03</span>Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX</a></li><li><a href="../mismo-modelo-distinto-resultado/"><span>04</span>Same model, different result: fine-tunes, quantization and adapters</a></li><li><a href="../como-construi-un-bench-honesto/"><span>05</span>How I built an honest benchmark for coding models</a></li></ol></nav></aside>
 <div class="article-main">
 <article class="post">
-<p class="kicker"><a href="../">Blog</a> · Part 3 of 5</p>
+<p class="kicker"><a href="../">The Small Print</a> · Part 3 of 5</p>
 <h1>Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX</h1>
 <p class="meta">By Antonio Junquera Criado · <time datetime="2026-12-08">December 8, 2026</time> · 9 min read</p>
 <p class="lede">I have used almost all of them over seven months, on the same Mac with similar models. What each one is, what I measured, and which I would pick for what.</p>
