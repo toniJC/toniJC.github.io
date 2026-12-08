@@ -68,7 +68,7 @@ class MarkdownTests(unittest.TestCase):
 
 
 class ComponentTests(unittest.TestCase):
-    def test_single_series_chart_has_bars_values_and_a_data_table(self):
+    def test_single_series_chart_has_bars_and_values_without_repeating_them_in_a_table(self):
         html = build.markdown("```chart\ntitle: Generación\nunit: tok/s\nsource: Mi medición\nMLX | 76.5\nOllama | 48.6\n```")
         self.assertIn('<figure class="chart"', html)
         self.assertIn("<strong>Generación</strong>", html)
@@ -76,8 +76,9 @@ class ComponentTests(unittest.TestCase):
         self.assertIn("style=\"--w:63.5\"", html)
         self.assertIn("76,5 tok/s", html)
         self.assertIn("Mi medición", html)
-        self.assertIn("<details", html)
-        self.assertIn("<td class=\"num\">48,6 tok/s</td>", html)
+        self.assertIn("48,6 tok/s", html)
+        self.assertNotIn("<details", html)
+        self.assertNotIn("<table", html)
         self.assertNotIn('class="legend"', html)
 
     def test_chart_numbers_follow_the_language(self):

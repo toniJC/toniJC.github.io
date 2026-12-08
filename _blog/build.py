@@ -122,9 +122,6 @@ CALLOUTS = {
     "clave": {"es": "La idea clave", "en": "The key idea"},
     "pruebalo": {"es": "Pruébalo tú", "en": "Try it yourself"},
 }
-DATA_LABEL = {"es": "Ver los datos", "en": "See the data"}
-
-
 def number(value, lang):
     """A number as the language writes it: 2.631,5 in Spanish, 2,631.5 in English."""
     text = f"{value:,.1f}" if value != int(value) else f"{int(value):,}"
@@ -157,17 +154,8 @@ def legend(names):
         f'<li><i class="sw s{n}"></i>{inline(name)}</li>' for n, name in enumerate(names, start=1)) + "</ul>")
 
 
-def data_table(head, rows, lang):
-    body = "".join("<tr>" + "".join(
-        f'<td class="num">{cell}</td>' if i else f"<td>{cell}</td>" for i, cell in enumerate(row)) + "</tr>"
-        for row in rows)
-    head_html = "".join(f'<th class="num">{h}</th>' if i else f"<th>{h}</th>" for i, h in enumerate(head))
-    return (f'<details><summary>{DATA_LABEL[lang]}</summary><div class="table-wrap"><table><thead><tr>{head_html}'
-            f"</tr></thead><tbody>{body}</tbody></table></div></details>")
-
-
 def chart(lines, lang):
-    """Horizontal bars from zero, one per row and series; the value sits at the bar's end and a table holds them all."""
+    """Horizontal bars from zero, one per row and series; the value is printed at each bar's end, so no table repeats it."""
     fields, rows = block_fields(lines)
     unit = fields.get("unit", "")
     series = [name.strip() for name in fields["series"].split(",")] if fields.get("series") else [fields.get("title", "")]
@@ -181,11 +169,8 @@ def chart(lines, lang):
             f'<span class="val">{with_unit(v, unit, lang)}</span></div>'
             for n, v in enumerate(vals, start=1))
         out.append(f'<div class="bar-row"><span class="bar-label">{inline(row[0])}</span><div class="bars">{bars}</div></div>')
-    head = [""] + (series if len(series) > 1 else [unit or fields.get("title", "")])
-    table_rows = [[inline(row[0])] + [with_unit(v, unit, lang) for v in vals] for row, vals in zip(rows, values)]
     return (f'<figure class="chart" role="group" aria-label="{html.escape(fields.get("title", ""))}">'
-            f'{caption(fields)}{legend(series) if len(series) > 1 else ""}<div class="bar-rows">{"".join(out)}</div>'
-            f"{data_table(head, table_rows, lang)}</figure>")
+            f'{caption(fields)}{legend(series) if len(series) > 1 else ""}<div class="bar-rows">{"".join(out)}</div></figure>')
 
 
 def stack(lines, lang):
@@ -704,9 +689,6 @@ img { max-width: 100%; height: auto; border-radius: 8px; }
 .seg { display: block; width: calc(var(--w) * 1%); }
 .seg:first-child { border-radius: 4px 0 0 4px; } .seg:last-child { border-radius: 0 4px 4px 0; }
 .stack-total { margin: 0 0 6px; font-size: 0.9rem; color: var(--soft); }
-.chart details { margin-top: 12px; font-size: 0.88rem; }
-.chart summary { cursor: pointer; color: var(--brand); width: fit-content; }
-.chart details table { margin-top: 8px; }
 
 .term { display: inline; position: relative; border-bottom: 1px dotted var(--brand); cursor: help; }
 .term:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 2px; }

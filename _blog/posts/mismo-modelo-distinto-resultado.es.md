@@ -32,14 +32,6 @@ Esto es lo que medí yo, con las cinco tareas y tres repeticiones de cada una:
 | Velocidad de salida | 97 tok/s | 118 tok/s |
 | Veredicto como arquitecto (plan) | no apto | a fondo |
 
-```chart
-title: Tiempo mediano por tarea
-unit: min
-source: Mi benchmark, cinco tareas, tres repeticiones por tarea
-Inkling 2 Mini | 14.1
-Swift-Inkling 2 Mini | 6.1
-```
-
 **Misma calidad, menos de la mitad de tiempo.** El fine-tune hace exactamente lo que promete: el modelo llega a la misma solución dando menos vueltas. Y como planificador mejora un escalón.
 
 Lo que **no** cambia el fine-tune es su punto ciego. En la tarea de arreglar fallos, Swift-Inkling arregla los de comportamiento y deja siempre los mismos tres de calidad: código duplicado, un comentario que miente y un método con un nombre que incumple las convenciones. Siempre los mismos tres en las tres repeticiones. Es un rasgo del modelo base, y el ajuste no lo toca.

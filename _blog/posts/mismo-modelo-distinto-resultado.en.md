@@ -32,14 +32,6 @@ This is what I measured, across the five tasks with three repetitions each:
 | Output speed | 97 tok/s | 118 tok/s |
 | Verdict as architect (plan) | not fit | thorough review |
 
-```chart
-title: Median time per task
-unit: min
-source: My benchmark, five tasks, three repetitions per task
-Inkling 2 Mini | 14.1
-Swift-Inkling 2 Mini | 6.1
-```
-
 **Same quality, less than half the time.** The fine-tune does exactly what it promises: the model reaches the same solution with fewer detours. And as a planner it moves up one step.
 
 What the fine-tune does **not** change is its blind spot. In the fault-fixing task, Swift-Inkling fixes the behavior faults and always leaves the same three quality ones: duplicated code, a comment that lies, and a method whose name breaks the conventions. Always the same three, in all three repetitions. It is a trait of the base model, and the tuning does not touch it.
