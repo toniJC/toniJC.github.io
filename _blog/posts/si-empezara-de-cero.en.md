@@ -4,6 +4,7 @@ description: Paradoxical as it sounds in a series about local AI, my advice for 
 date: 2026-12-08
 stat: €20
 stat_label: a month for a tutor that installs, explains and answers every question
+cover_alt: A person assembles a small robot at their desk while a glowing green figure sitting on a cloud reads a book and guides them; the questions that come up turn into light bulbs.
 order: 6
 ---
 Five articles about models that run on your own Mac, and the advice I close the series with is this: **to get started with local AI, lean on a cloud model.**
