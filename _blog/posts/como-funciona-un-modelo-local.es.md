@@ -92,7 +92,7 @@ La letra pequeña:
 - **No te fíes del monitor de actividad.** `ps` me decía que Splash usaba 16-19 GB; las métricas del propio motor decían 51,5 GB. Los pesos se mapean desde disco y no cuentan como memoria del proceso. Mira las métricas del motor.
 
 ```callout ojo
-**macOS reserva por defecto en torno al 75 % de la memoria para la GPU.** En 128 GB son unos 96 GB. Un modelo de 90 GB necesita subir ese límite (`sudo sysctl iogpu.wired_limit_mb=...`) o acabará usando swap. Casi nunca lo mencionan en los vídeos.
+**Por defecto, macOS solo deja que la GPU use en torno al 75 % de la memoria.** En 128 GB son unos 96 GB; el resto queda para el sistema y tus aplicaciones. Un modelo de 90 GB, con su caché KV, se pasa de ese tope: o no carga, o va muy lento porque tira de disco. Puedes subir el tope (`sudo sysctl iogpu.wired_limit_mb=...`), a costa de dejar menos memoria al resto del sistema. Casi nunca lo mencionan en los vídeos.
 ```
 
 ## 5. La decodificación especulativa: el truco de los «2x»

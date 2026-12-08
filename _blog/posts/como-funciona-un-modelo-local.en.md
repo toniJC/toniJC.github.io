@@ -92,7 +92,7 @@ The small print:
 - **Do not trust Activity Monitor.** `ps` told me Splash was using 16-19 GB; the engine's own metrics said 51.5 GB. Weights are mapped from disk and do not count as process memory. Look at the engine's metrics.
 
 ```callout ojo
-**macOS reserves about 75% of memory for the GPU by default.** On 128 GB that is about 96 GB. A 90 GB model needs that limit raised (`sudo sysctl iogpu.wired_limit_mb=...`) or it will end up swapping. Videos almost never mention it.
+**By default, macOS only lets the GPU use about 75% of memory.** On 128 GB that is about 96 GB; the rest stays for the system and your apps. A 90 GB model, with its KV cache, goes over that cap: either it does not load, or it runs very slowly because it falls back to disk. You can raise the cap (`sudo sysctl iogpu.wired_limit_mb=...`), at the cost of leaving less memory for everything else. Videos almost never mention it.
 ```
 
 ## 5. Speculative decoding: the "2x" trick
