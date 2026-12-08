@@ -10,7 +10,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outlin
 .site-top { max-width: 1160px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center;
   gap: 14px 28px; }
 .site-back { color: rgba(255, 255, 255, 0.72); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
-.site-nav { display: flex; gap: 26px; margin-left: auto; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-left: auto; }
 .site-nav a { color: rgba(255, 255, 255, 0.6); text-decoration: none; font-size: 0.78rem; font-weight: 500;
   letter-spacing: 1.8px; text-transform: uppercase; padding: 4px 0; border-bottom: 2px solid transparent; }
 .site-back:hover, .site-nav a:hover { color: #1de9b6; }
@@ -31,7 +31,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outlin
   .post td:first-child { display: block; font-weight: 600; color: var(--navy); padding-bottom: 6px; }
   .post td:first-child::before { content: none; }
 }
-@media (max-width: 720px) { .site-top { padding: 14px 18px; } .site-nav { margin-left: 0; width: 100%; order: 3; gap: 20px; } }
+@media (max-width: 720px) { .site-top { padding: 14px 18px; } .site-nav { margin-left: 0; width: 100%; order: 3; gap: 8px 16px; }
+  .site-nav a { font-size: 0.68rem; letter-spacing: 0.8px; } }
 main { max-width: 1160px; margin: 0 auto; padding: 48px 24px 24px; }
 h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', Arial, sans-serif; color: var(--navy); letter-spacing: -0.02em;
   line-height: 1.15; text-wrap: balance; }

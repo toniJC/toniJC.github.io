@@ -334,6 +334,11 @@ class BuildTests(unittest.TestCase):
         self.assertIn('<a href="/letra-pequena/" aria-current="false">La letra pequeña</a>', es)
         self.assertIn('<a href="/letra-pequena/en/" aria-current="page">The Small Print</a>', en)
         self.assertIn('<a href="/bench/en/">Benchmark</a>', en)
+        self.assertIn('<a href="/#sobre-mi">Sobre mí</a><a href="/#ia">IA</a><a href="/#experiencia">Experiencia</a>'
+                      '<a href="/bench/">Benchmark</a><a href="/letra-pequena/" aria-current="false">La letra pequeña</a>', es)
+        self.assertIn('<a href="/?lang=en#sobre-mi">About</a><a href="/?lang=en#ia">AI</a>'
+                      '<a href="/?lang=en#experiencia">Experience</a>', en)
+        self.assertIn('<a class="site-back" href="/?lang=en">', en)
         self.assertIn('<div class="lang-toggle" role="group" aria-label="Idioma"><a href="/letra-pequena/uno/" '
                       'hreflang="es" lang="es" aria-current="true">ES</a><a href="/letra-pequena/en/uno/" '
                       'hreflang="en" lang="en">EN</a></div>', es)

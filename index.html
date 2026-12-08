@@ -1373,12 +1373,20 @@
         applyLocale(lang);
       }
 
+      // Read before the page tidies its URL: a link like /?lang=en#ia opens the CV in English.
+      var ASKED_LANG = new URLSearchParams(location.search).get('lang');
+
       function initI18n() {
         var stored = DEFAULT_LANG;
         try {
           var v = localStorage.getItem(STORAGE_KEY);
           if (v && SUPPORTED.indexOf(v) !== -1) stored = v;
         } catch (_) { /* private mode */ }
+        var asked = ASKED_LANG;
+        if (asked && SUPPORTED.indexOf(asked) !== -1) {
+          stored = asked;
+          try { localStorage.setItem(STORAGE_KEY, asked); } catch (_) { /* private mode */ }
+        }
 
         applyLocale(stored);
 
@@ -1453,10 +1461,12 @@
       revealObserver.observe(el);
     });
 
-    // Clear hash on load and restore from top
+    // Clear hash and query on load and start from the top, unless a link from another page asked for a section
+    const askedSection = /^#[\w-]+$/.test(window.location.hash) ? document.querySelector(window.location.hash) : null;
     history.scrollRestoration = 'manual';
-    if (window.location.hash) history.replaceState(null, '', window.location.pathname);
+    if (window.location.hash || window.location.search) history.replaceState(null, '', window.location.pathname);
     window.scrollTo(0, 0);
+    if (askedSection) window.addEventListener('load', () => askedSection.scrollIntoView());
 
     // Smooth scroll — todos los navs, sin tocar la URL
     document.querySelectorAll('.header-nav-new a[href^="#"], .sticky-nav-links a[href^="#"]').forEach(a => {

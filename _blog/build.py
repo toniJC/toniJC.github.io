@@ -26,7 +26,7 @@ SECTION = "letra-pequena"
 
 TEXT = {
     "es": {
-        "blog": "La letra pequeña", "cv": "CV", "bench": "Benchmark", "switch_lang": "en", "nav": "Secciones", "lang_group": "Idioma",
+        "blog": "La letra pequeña", "cv": "CV", "bench": "Benchmark", "cv_links": (("sobre-mi", "Sobre mí"), ("ia", "IA"), ("experiencia", "Experiencia")), "switch_lang": "en", "nav": "Secciones", "lang_group": "Idioma",
         "kicker": "IA en local, con datos",
         "lede": ("IA en local: lo que los anuncios no cuentan, medido en mi Mac. Cómo funcionan los modelos por "
                  "dentro, qué motor usar para cada cosa y qué esperar de ellos, con números de tareas .NET reales y "
@@ -41,7 +41,7 @@ TEXT = {
                    "octubre", "noviembre", "diciembre"),
     },
     "en": {
-        "blog": "The Small Print", "cv": "CV", "bench": "Benchmark", "switch_lang": "es", "nav": "Sections", "lang_group": "Language",
+        "blog": "The Small Print", "cv": "CV", "bench": "Benchmark", "cv_links": (("sobre-mi", "About"), ("ia", "AI"), ("experiencia", "Experience")), "switch_lang": "es", "nav": "Sections", "lang_group": "Language",
         "kicker": "Local AI, with data",
         "lede": ("Local AI: what the announcements leave out, measured on my Mac. How models work inside, which "
                  "engine to use for what, and what to expect from them, with numbers from real .NET tasks rather "
@@ -392,6 +392,8 @@ def page(lang, title, description, canonical, alternates, body, root, og_type="w
     relative path from the page to the section root."""
     t = TEXT[lang]
     links = "".join(f'<link rel="alternate" hreflang="{code}" href="{href}">' for code, href in alternates.items())
+    cv = "/" if lang == "es" else "/?lang=en"
+    cv_links = "".join(f'<a href="{cv}#{anchor}">{label}</a>' for anchor, label in t["cv_links"])
     toggle = "".join(
         f'<a href="{alternates[code].replace(SITE, "")}" hreflang="{code}" lang="{code}"'
         f'{" aria-current=" + chr(34) + "true" + chr(34) if code == lang else ""}>{code.upper()}</a>' for code in LANGS)
@@ -421,11 +423,8 @@ def page(lang, title, description, canonical, alternates, body, root, og_type="w
 <body>
 <header class="site-head">
 <div class="site-top">
-<a class="site-back" href="/">← {AUTHOR} · {t['cv']}</a>
-<nav class="site-nav" aria-label="{e(t['nav'])}">
-<a href="{base(lang)}" aria-current="{'page' if og_type == 'website' else 'false'}">{t['blog']}</a>
-<a href="/bench/{'' if lang == 'es' else 'en/'}">{t['bench']}</a>
-</nav>
+<a class="site-back" href="{cv}">← {AUTHOR} · {t['cv']}</a>
+<nav class="site-nav" aria-label="{e(t['nav'])}">{cv_links}<a href="/bench/{'' if lang == 'es' else 'en/'}">{t['bench']}</a><a href="{base(lang)}" aria-current="{'page' if og_type == 'website' else 'false'}">{t['blog']}</a></nav>
 <div class="lang-toggle" role="group" aria-label="{e(t['lang_group'])}">{toggle}</div>
 </div>
 </header>
@@ -596,7 +595,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outlin
 .site-top { max-width: 1160px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center;
   gap: 14px 28px; }
 .site-back { color: rgba(255, 255, 255, 0.72); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
-.site-nav { display: flex; gap: 26px; margin-left: auto; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-left: auto; }
 .site-nav a { color: rgba(255, 255, 255, 0.6); text-decoration: none; font-size: 0.78rem; font-weight: 500;
   letter-spacing: 1.8px; text-transform: uppercase; padding: 4px 0; border-bottom: 2px solid transparent; }
 .site-back:hover, .site-nav a:hover { color: #1de9b6; }
@@ -617,7 +616,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outlin
   .post td:first-child { display: block; font-weight: 600; color: var(--navy); padding-bottom: 6px; }
   .post td:first-child::before { content: none; }
 }
-@media (max-width: 720px) { .site-top { padding: 14px 18px; } .site-nav { margin-left: 0; width: 100%; order: 3; gap: 20px; } }
+@media (max-width: 720px) { .site-top { padding: 14px 18px; } .site-nav { margin-left: 0; width: 100%; order: 3; gap: 8px 16px; }
+  .site-nav a { font-size: 0.68rem; letter-spacing: 0.8px; } }
 main { max-width: 1160px; margin: 0 auto; padding: 48px 24px 24px; }
 h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', Arial, sans-serif; color: var(--navy); letter-spacing: -0.02em;
   line-height: 1.15; text-wrap: balance; }
