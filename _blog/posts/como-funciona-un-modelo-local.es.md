@@ -78,6 +78,10 @@ Borrador | 3.8
 
 El fichero dice 16 GB; la sesión real pide el doble. Yo me equivoqué en esto: con Splash llegué a concluir que 256.000 tokens no cabían, y luego me di cuenta de que había confundido la memoria compartida del motor con lo que necesita cada sesión. Sí cabían.
 
+```callout pruebalo
+Haz esta misma cuenta con tu modelo y tu contexto en la [calculadora del benchmark](/bench/equipos.html#calculadora). Partes de uno de los modelos medidos, como Qwen 3.8 27B, o escribes tus propios valores, y te dice cuánta memoria necesita y cuánto tardaría.
+```
+
 ## 4. La memoria unificada: la ventaja del Mac, con letra pequeña
 
 En un Mac con Apple Silicon, la CPU y la GPU comparten la misma memoria ([Apple](https://developer.apple.com/videos/play/wwdc2025/315/)). No hay que copiar el modelo a una tarjeta gráfica con 24 GB: con 128 GB puedes cargar modelos que en un PC necesitarían varias GPU.

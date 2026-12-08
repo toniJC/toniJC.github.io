@@ -163,6 +163,11 @@ class LoadTests(unittest.TestCase):
         self.assertEqual(build.reading_minutes("x"), 1)
 
 
+    def test_a_try_it_callout_invites_the_reader(self):
+        self.assertIn('<aside class="callout callout-pruebalo"><p class="callout-label">Pruébalo tú</p>',
+                      build.markdown("```callout pruebalo\nHaz la cuenta.\n```"))
+        self.assertIn('<p class="callout-label">Try it yourself</p>', build.markdown("```callout pruebalo\nDo it.\n```", "en"))
+
 class GlossaryTests(unittest.TestCase):
     TERM = ('<span class="term" tabindex="0" aria-describedby="term-moe">MoE'
             '<span class="term-def" role="tooltip" id="term-moe">Mezcla de expertos.</span></span>')

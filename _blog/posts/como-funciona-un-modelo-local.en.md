@@ -78,6 +78,10 @@ Draft | 3.8
 
 The file says 16 GB; the real session asks for twice that. I got this wrong myself: with Splash I once concluded that 256,000 tokens did not fit, then realized I had confused the engine's shared memory with what each session needs. It did fit.
 
+```callout pruebalo
+Do this same sum with your model and your context in the [benchmark's calculator](/bench/en/equipos.html#calculadora). Start from one of the measured models, such as Qwen 3.8 27B, or enter your own values, and it tells you how much memory it needs and how long it would take.
+```
+
 ## 4. Unified memory: the Mac's advantage, with small print
 
 On an Apple Silicon Mac, the CPU and GPU share the same memory ([Apple](https://developer.apple.com/videos/play/wwdc2025/315/)). There is no copying the model onto a 24 GB graphics card: with 128 GB you can load models that would need several GPUs on a PC.

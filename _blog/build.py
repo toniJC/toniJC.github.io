@@ -120,6 +120,7 @@ CALLOUTS = {
     "fabricante": {"es": "Dato del fabricante", "en": "Vendor claim"},
     "ojo": {"es": "Ojo", "en": "Watch out"},
     "clave": {"es": "La idea clave", "en": "The key idea"},
+    "pruebalo": {"es": "Pruébalo tú", "en": "Try it yourself"},
 }
 DATA_LABEL = {"es": "Ver los datos", "en": "See the data"}
 
@@ -669,6 +670,10 @@ img { max-width: 100%; height: auto; border-radius: 8px; }
 .callout-fabricante .callout-label { color: #a0510f; }
 .callout-ojo { background: #fff1f1; border-color: #f4d3d3; }
 .callout-ojo .callout-label { color: #b3261e; }
+.callout-pruebalo { background: linear-gradient(140deg, #060f1f 0%, #0b2540 55%, #072e28 100%); border-color: #0b2540; color: #fff; }
+.callout-pruebalo .callout-label { color: var(--mint); }
+.callout-pruebalo a { color: var(--mint); font-weight: 600; }
+.callout-pruebalo a:focus-visible { outline-color: #fff; }
 .callout-clave { background: #eafaf5; border-color: #c4ecdf; }
 .callout-clave .callout-label { color: #0b6e55; }
 .steps { list-style: none; counter-reset: step; padding: 0; margin: 1.6em 0; display: grid; gap: 12px; }

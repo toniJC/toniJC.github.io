@@ -976,4 +976,4 @@ details.hw-notes p { color: var(--ink-2); font-size: 13.5px; max-width: 72ch; }
   document.querySelectorAll(".lang-toggle a").forEach(function (link) {
     link.addEventListener("click", function () { try { localStorage.setItem("lang", link.dataset.lang); } catch (_) {} });
   });
-})();</script></body></html>
+})();</script><script>(function () { function open() { var id = decodeURIComponent(location.hash.slice(1)); var target = id && document.getElementById(id); if (target && target.tagName === 'DETAILS') { target.open = true; target.scrollIntoView(); } } open(); window.addEventListener('hashchange', open); })();</script></body></html>

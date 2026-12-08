@@ -669,7 +669,7 @@ a { color: var(--brand); text-underline-offset: 3px; }
   document.querySelectorAll(".lang-toggle a").forEach(function (link) {
     link.addEventListener("click", function () { try { localStorage.setItem("lang", link.dataset.lang); } catch (_) {} });
   });
-})();</script><script>
+})();</script><script>(function () { function open() { var id = decodeURIComponent(location.hash.slice(1)); var target = id && document.getElementById(id); if (target && target.tagName === 'DETAILS') { target.open = true; target.scrollIntoView(); } } open(); window.addEventListener('hashchange', open); })();</script><script>
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const params = new URLSearchParams(location.search);
