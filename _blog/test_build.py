@@ -1,5 +1,6 @@
 """Tests for the blog generator: the Markdown subset, the post loader and the built site."""
 import os
+import re
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -189,6 +190,10 @@ class GlossaryTests(unittest.TestCase):
         self.assertEqual(out.count('class="term"'), 2)
         self.assertIn('id="term-gguf">Formato de MLX.</span>', out)
 
+
+    def test_component_styles_do_not_reach_into_glossary_terms(self):
+        self.assertEqual(re.findall(r"\.(?:stat|steps) (?:span|strong)\b", build.STYLE), [])
+        self.assertIn(".term .term-def {", build.STYLE)
 
 class BuildTests(unittest.TestCase):
     def setUp(self):
