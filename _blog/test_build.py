@@ -60,8 +60,8 @@ class MarkdownTests(unittest.TestCase):
     def test_table_with_alignment(self):
         html = build.markdown("| Modelo | tok/s |\n|---|---:|\n| `a` | 120 |")
         self.assertEqual(html, '<div class="table-wrap"><table>\n<thead><tr><th>Modelo</th>'
-                               '<th class="num">tok/s</th></tr></thead>\n<tbody>\n<tr><td><code>a</code></td>'
-                               '<td class="num">120</td></tr>\n</tbody>\n</table></div>')
+                               '<th class="num">tok/s</th></tr></thead>\n<tbody>\n<tr><td data-label="Modelo"><code>a</code></td>'
+                               '<td class="num" data-label="tok/s">120</td></tr>\n</tbody>\n</table></div>')
 
     def test_image(self):
         self.assertEqual(build.markdown("![Gráfica](img/a.png)"),
