@@ -1,7 +1,7 @@
 ---
 title: "Motores de inferencia en Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash y MTPLX"
 description: He usado casi todos durante siete meses, con el mismo Mac y modelos parecidos. Qué es cada uno, qué medí y cuál elegiría según para qué.
-date: 2026-12-08
+date: 2026-12-29
 stat: 2x
 stat_label: más rápido Splash que MTPLX en mis sesiones largas
 cover_alt: Un núcleo verde luminoso sobre un pedestal, rodeado de cuatro vehículos muy distintos con el capó abierto esperando recibirlo.

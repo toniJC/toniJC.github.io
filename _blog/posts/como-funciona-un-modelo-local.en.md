@@ -1,7 +1,7 @@
 ---
 title: How a local model works inside
 description: Weights, quantization, context and the KV cache, unified memory, and speculative decoding. The five concepts behind almost every problem you will hit.
-date: 2026-12-08
+date: 2026-12-22
 stat: 64 KB
 stat_label: of memory per token of context on a dense 27B
 cover_alt: A chip cut open like a miniature warehouse: below, forklifts stack crates; above, a pile of green cubes almost reaches the ceiling while a gauge moves into orange.

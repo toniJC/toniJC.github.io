@@ -1,7 +1,7 @@
 ---
 title: IA en local: para qué sirve y para qué no
 description: Siete meses programando con modelos que corren en mi propio Mac. Lo que funciona de verdad, lo que no, y por qué la pregunta no es «¿local o nube?».
-date: 2026-12-08
+date: 2026-12-15
 stat: 99 %
 stat_label: de tests ocultos aprobados; la calidad aún pide revisión
 cover_alt: Una nube pequeña y luminosa dentro de una campana de cristal sobre un escritorio, junto a un portátil y una lupa; al fondo, las luces de la ciudad.

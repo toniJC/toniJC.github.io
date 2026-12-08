@@ -1,7 +1,7 @@
 ---
 title: Cómo construí un benchmark honesto para modelos de código
 description: Tests ocultos, un juez a ciegas, reglas fijas y una solución de referencia. Por qué una lista de tareas en HTML no te dice si un modelo sirve para programar de verdad.
-date: 2026-12-08
+date: 2027-01-12
 stat: 117
 stat_label: ejecuciones, cada una con tests ocultos y juez a ciegas
 cover_alt: Un robot con los ojos vendados puntúa una cata a ciegas de código mientras, a su lado, una persona sin rostro vigila con la mano sobre un libro de reglas cerrado; en la mesa, campanas de plata, una balanza, un cronómetro, tubos de ensayo y una lupa.

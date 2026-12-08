@@ -1,7 +1,7 @@
 ---
 title: "Mismo modelo, distinto resultado: fine-tunes, cuantización y adaptadores"
 description: En mi benchmark hay modelos que «parecen el mismo» y no rinden igual. Qué cambia de verdad entre ellos, con los datos medidos.
-date: 2026-12-08
+date: 2027-01-05
 stat: 6,1 min
 stat_label: frente a 14,1: mismo resultado, menos de la mitad de tiempo
 cover_alt: Dos robots idénticos; una lupa revela en uno de ellos un engranaje naranja fuera de sitio, y su sombra en la pared es un garabato enredado.

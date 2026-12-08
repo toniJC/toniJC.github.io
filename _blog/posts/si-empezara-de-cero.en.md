@@ -1,7 +1,7 @@
 ---
 title: "If I started from scratch: learn local AI with a frontier model at your side"
 description: Paradoxical as it sounds in a series about local AI, my advice for getting started is to pay for a cloud model subscription. Let it install, explain and answer every question while you learn by doing.
-date: 2026-12-08
+date: 2027-01-19
 stat: €20
 stat_label: a month for a tutor that installs, explains and answers every question
 cover_alt: A person assembles a small robot at their desk while a glowing green figure sitting on a cloud reads a book and guides them; the questions that come up turn into light bulbs.

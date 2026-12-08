@@ -1,4 +1,5 @@
 """Tests for the blog generator: the Markdown subset, the post loader and the built site."""
+import datetime
 import os
 import re
 import tempfile
@@ -308,6 +309,24 @@ class BuildTests(unittest.TestCase):
         index = self.read("letra-pequena", "index.html")
         self.assertLess(index.index('<span class="card-num">00</span>'), index.index('<span class="card-num">01</span>'))
         self.assertIn("<span>00</span>Cero", self.read("letra-pequena", "dos", "index.html"))
+
+    def test_a_post_dated_in_the_future_waits_and_links_to_it_stay_plain_text(self):
+        write(os.path.join(self.src, "uno.es.md"), post("Primero", "2026-12-01", 1, body="Lee [la parte 3](../tres/#datos)."))
+        write(os.path.join(self.src, "tres.es.md"), post("Tercero", "2026-12-20", 3))
+        write(os.path.join(self.src, "tres.en.md"), post("Third", "2026-12-20", 3))
+        build.build(self.src, self.site, self.covers, today=datetime.date(2026, 12, 10))
+        self.assertFalse(os.path.exists(os.path.join(self.site, "letra-pequena", "tres")))
+        self.assertFalse(os.path.exists(os.path.join(self.site, "letra-pequena", "en", "tres")))
+        uno = self.read("letra-pequena", "uno", "index.html")
+        self.assertIn("Lee la parte 3.", uno)
+        self.assertNotIn("../tres/", uno)
+        self.assertIn("Parte 1 de 3", uno)
+        self.assertNotIn("Tercero", self.read("letra-pequena", "index.html"))
+        self.assertNotIn("Tercero", self.read("letra-pequena", "feed.xml"))
+        self.assertNotIn("/tres/", self.read("sitemap.xml"))
+        build.build(self.src, self.site, self.covers, today=datetime.date(2026, 12, 20))
+        self.assertIn('href="../tres/#datos"', self.read("letra-pequena", "uno", "index.html"))
+        self.assertIn("Tercero", self.read("letra-pequena", "index.html"))
 
     def test_a_removed_post_disappears(self):
         os.remove(os.path.join(self.src, "dos.es.md"))

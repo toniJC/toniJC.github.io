@@ -356,6 +356,14 @@ def load(directory):
     return posts
 
 
+def unlink(text, slugs):
+    """Turns links to the given posts into their plain text."""
+    if not slugs:
+        return text
+    pattern = r'<a href="\.\./(?:' + "|".join(re.escape(slug) for slug in sorted(slugs)) + r')/(?:#[^"]*)?">(.*?)</a>'
+    return re.sub(pattern, r"\1", text)
+
+
 # --- Pages -----------------------------------------------------------------------------------------------------------
 
 def base(lang):
@@ -453,7 +461,7 @@ def article(lang, posts, index, terms=None):
 <aside class="side">{toc}<nav class="series" aria-label="{e(t['series_title'])}"><p class="side-title">{t['series_title']}</p><ol>{series}</ol></nav></aside>
 <div class="article-main">
 <article class="post">
-<p class="kicker"><a href="../">{t['blog']}</a> · {t['series'].format(n=post['order'], total=max(other['order'] for other in posts))}</p>
+<p class="kicker"><a href="../">{t['blog']}</a> · {t['series'].format(n=post['order'], total=post['last'])}</p>
 <h1>{e(post['title'])}</h1>
 <p class="meta">{t['by']} {AUTHOR} · <time datetime="{post['date'].isoformat()}">{long_date(post['date'], lang)}</time> · {t['minutes'].format(n=post['minutes'])}</p>
 <p class="lede">{e(post['description'])}</p>
@@ -536,10 +544,19 @@ def write(path, text):
         file.write(text)
 
 
-def build(source, site, covers, glossary=None):
+def build(source, site, covers, glossary=None, today=None):
     """Writes the section into `site`. A post's cover is covers/<slug>.webp (plus <slug>-640.webp for cards and
-    <slug>.jpg for link previews), copied next to the pages."""
-    posts = load(source)
+    <slug>.jpg for link previews), copied next to the pages. A post dated after `today` is left out until its day,
+    and links to it from published posts stay as plain text; "Part N of T" still counts the whole series."""
+    every = load(source)
+    today = today or datetime.date.today()
+    posts = {lang: [post for post in every[lang] if post["date"] <= today] for lang in LANGS}
+    waiting = {post["slug"] for post in every["es"] if post["date"] > today}
+    last = max((post["order"] for post in every["es"]), default=0)
+    for lang in LANGS:
+        for post in posts[lang]:
+            post["html"] = unlink(post["html"], waiting)
+            post["last"] = last
     out = os.path.join(site, SECTION)
     if os.path.isdir(out):
         shutil.rmtree(out)
@@ -549,7 +566,7 @@ def build(source, site, covers, glossary=None):
     if os.path.isdir(covers):
         os.makedirs(os.path.join(out, "covers"))
         for name in sorted(os.listdir(covers)):
-            if name.endswith((".webp", ".jpg")):
+            if name.endswith((".webp", ".jpg")) and re.sub(r"(-640)?\.(webp|jpg)$", "", name) not in waiting:
                 shutil.copy(os.path.join(covers, name), os.path.join(out, "covers", name))
     for lang in LANGS:
         folder = out if lang == "es" else os.path.join(out, "en")

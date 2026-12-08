@@ -1,7 +1,7 @@
 ---
 title: "Same model, different result: fine-tunes, quantization and adapters"
 description: My benchmark has models that "look the same" and do not perform the same. What really changes between them, with the measured data.
-date: 2026-12-08
+date: 2027-01-05
 stat: 6.1 min
 stat_label: versus 14.1: same result, less than half the time
 cover_alt: Two identical robots; a magnifying glass reveals an out-of-place orange gear inside one of them, whose shadow on the wall is a tangled scribble.

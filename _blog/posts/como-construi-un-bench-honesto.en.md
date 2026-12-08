@@ -1,7 +1,7 @@
 ---
 title: How I built an honest benchmark for coding models
 description: Hidden tests, a blind judge, fixed rules and a reference solution. Why an HTML to-do list does not tell you whether a model can really code.
-date: 2026-12-08
+date: 2027-01-12
 stat: 117
 stat_label: runs, each with hidden tests and a blind judge
 cover_alt: A blindfolded robot scores a blind tasting of code while, beside it, a faceless person watches with a hand on a closed rulebook; on the table, silver cloches, a balance scale, a stopwatch, test tubes and a magnifying glass.

@@ -1,7 +1,7 @@
 ---
 title: "Local AI: what it is good for, and what it is not"
 description: Seven months coding with models that run on my own Mac. What really works, what does not, and why the question is not "local or cloud?".
-date: 2026-12-08
+date: 2026-12-15
 stat: 99%
 stat_label: of hidden tests passed; quality still needs review
 cover_alt: A small glowing cloud inside a glass bell jar on a desk, next to a laptop and a magnifying glass, with city lights in the background.

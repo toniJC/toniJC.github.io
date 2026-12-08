@@ -1,7 +1,7 @@
 ---
 title: "Inference engines on a Mac: LM Studio, Ollama, llama.cpp, MLX, oMLX, Splash and MTPLX"
 description: I have used almost all of them over seven months, on the same Mac with similar models. What each one is, what I measured, and which I would pick for what.
-date: 2026-12-08
+date: 2026-12-29
 stat: 2x
 stat_label: faster on Splash than MTPLX in my long sessions
 cover_alt: A glowing green core on a pedestal, surrounded by four very different vehicles with their bonnets open, waiting to receive it.
