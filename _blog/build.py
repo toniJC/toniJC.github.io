@@ -11,6 +11,7 @@ images, links, bold, italic and inline code), and raw HTML in a post is escaped,
 Run from the site root: python3 _blog/build.py"""
 import datetime
 import html
+import json
 import math
 import os
 import re
@@ -235,6 +236,34 @@ def component(language, lines, lang):
     return None
 
 
+# --- Glossary: the first mention of a term in an article explains itself on hover or focus ----------------------
+
+GLOSS_SKIP = {"h1", "h2", "h3", "h4", "a", "code", "pre", "figure", "details"}
+
+
+def gloss(text, terms):
+    """Wraps the first occurrence of each term (longest first, any case, plain plural) in a tooltip, outside headings,
+    links, code and figures. Inserted markup is never searched again, so definitions are not glossed."""
+    tokens = [("tag" if part.startswith("<") else "text", part) for part in re.split(r"(<[^>]+>)", text) if part]
+    for term in sorted(terms, key=len, reverse=True):
+        pattern = re.compile(r"(?<![\w-])" + re.escape(term) + r"(?:e?s)?(?![\w-])", re.IGNORECASE)
+        depth = 0
+        for i, (kind, part) in enumerate(tokens):
+            if kind == "tag":
+                name = re.match(r"</?([a-zA-Z0-9]+)", part)
+                if name and name.group(1).lower() in GLOSS_SKIP:
+                    depth += -1 if part.startswith("</") else 1
+                continue
+            match = pattern.search(part) if kind == "text" and depth == 0 else None
+            if match:
+                anchor = "term-" + slugify(term)
+                markup = (f'<span class="term" tabindex="0" aria-describedby="{anchor}">{match.group(0)}'
+                          f'<span class="term-def" role="tooltip" id="{anchor}">{html.escape(terms[term])}</span></span>')
+                tokens[i:i + 1] = [("text", part[:match.start()]), ("done", markup), ("text", part[match.end():])]
+                break
+    return "".join(part for _, part in tokens)
+
+
 LIST_ITEM = re.compile(r"^(?:[-*]|\d+\.)\s+")
 
 
@@ -412,7 +441,7 @@ def page(lang, title, description, canonical, alternates, body, root, og_type="w
 """
 
 
-def article(lang, posts, index):
+def article(lang, posts, index, terms=None):
     t, post = TEXT[lang], posts[index]
     total = len(posts)
     neighbours = []
@@ -443,7 +472,7 @@ def article(lang, posts, index):
 <p class="meta">{t['by']} {AUTHOR} · <time datetime="{post['date'].isoformat()}">{long_date(post['date'], lang)}</time> · {t['minutes'].format(n=post['minutes'])}</p>
 <p class="lede">{e(post['description'])}</p>
 {cover}
-{post['html']}
+{gloss(post['html'], terms or {})}
 </article>
 <nav class="pager" aria-label="{e(t['all'])}">{''.join(neighbours)}</nav>
 <p class="all"><a href="../">← {t['all']}</a></p>
@@ -521,7 +550,7 @@ def write(path, text):
         file.write(text)
 
 
-def build(source, site, covers):
+def build(source, site, covers, glossary=None):
     """Writes the section into `site`. A post's cover is covers/<slug>.webp (plus <slug>-640.webp for cards and
     <slug>.jpg for link previews), copied next to the pages."""
     posts = load(source)
@@ -539,7 +568,7 @@ def build(source, site, covers):
     for lang in LANGS:
         folder = out if lang == "es" else os.path.join(out, "en")
         for index, post in enumerate(posts[lang]):
-            write(os.path.join(folder, post["slug"], "index.html"), article(lang, posts[lang], index))
+            write(os.path.join(folder, post["slug"], "index.html"), article(lang, posts[lang], index, (glossary or {}).get(lang)))
         write(os.path.join(folder, "index.html"), index_page(lang, posts[lang]))
         write(os.path.join(folder, "feed.xml"), feed(lang, posts[lang]))
     write(os.path.join(out, "style.css"), STYLE)
@@ -674,6 +703,15 @@ img { max-width: 100%; height: auto; border-radius: 8px; }
 .chart summary { cursor: pointer; color: var(--brand); width: fit-content; }
 .chart details table { margin-top: 8px; }
 
+.term { position: relative; border-bottom: 1px dotted var(--brand); cursor: help; }
+.term:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 2px; }
+.term-def { display: none; position: absolute; left: 0; top: calc(100% + 8px); z-index: 20; width: max-content; max-width: 300px;
+  padding: 10px 14px; border-radius: 10px; background: var(--navy); color: #fff; font: 400 0.88rem/1.5 'DM Sans', Arial, sans-serif;
+  letter-spacing: 0; text-transform: none; box-shadow: 0 14px 30px -12px rgba(11, 37, 64, 0.55); }
+.term:hover .term-def, .term:focus .term-def { display: block; }
+@media (max-width: 760px) {
+  .term-def { position: fixed; left: 16px; right: 16px; top: auto; bottom: 16px; width: auto; max-width: none; }
+}
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 48px 0 16px; padding-top: 20px; border-top: 1px solid var(--line); }
 .pager a { display: block; text-decoration: none; font: 600 1.05rem/1.35 'Bricolage Grotesque', Arial, sans-serif; }
 .pager a:hover { text-decoration: underline; }
@@ -715,5 +753,7 @@ img { max-width: 100%; height: auto; border-radius: 8px; }
 
 if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))
-    built = build(os.path.join(here, "posts"), os.path.dirname(here), os.path.join(here, "covers"))
+    with open(os.path.join(here, "glossary.json"), encoding="utf-8") as file:
+        glossary = json.load(file)
+    built = build(os.path.join(here, "posts"), os.path.dirname(here), os.path.join(here, "covers"), glossary)
     print(f"blog: {len(built['es'])} posts in {', '.join(LANGS)}", file=sys.stderr)

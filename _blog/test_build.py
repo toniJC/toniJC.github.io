@@ -162,6 +162,34 @@ class LoadTests(unittest.TestCase):
         self.assertEqual(build.reading_minutes("x"), 1)
 
 
+class GlossaryTests(unittest.TestCase):
+    TERM = ('<span class="term" tabindex="0" aria-describedby="term-moe">MoE'
+            '<span class="term-def" role="tooltip" id="term-moe">Mezcla de expertos.</span></span>')
+
+    def test_only_the_first_occurrence_gets_the_definition(self):
+        self.assertEqual(build.gloss("<p>Un modelo MoE y otro MoE.</p>", {"MoE": "Mezcla de expertos."}),
+                         f"<p>Un modelo {self.TERM} y otro MoE.</p>")
+
+    def test_headings_links_code_and_figures_are_left_alone(self):
+        text = ('<h2 id="moe">MoE</h2><p><a href="#">MoE</a> <code>MoE</code></p>'
+                '<figure class="chart"><span>MoE</span></figure><p>Un MoE.</p>')
+        out = build.gloss(text, {"MoE": "Mezcla de expertos."})
+        self.assertEqual(out.count('class="term"'), 1)
+        self.assertTrue(out.endswith(f"<p>Un {self.TERM}.</p>"))
+
+    def test_matches_ignore_case_and_plurals_and_prefer_the_longest_term(self):
+        out = build.gloss("<p>La Caché KV guarda tokens.</p>", {"caché": "A", "caché KV": "B", "token": "C"})
+        self.assertIn('aria-describedby="term-cache-kv">Caché KV<span class="term-def" role="tooltip" '
+                      'id="term-cache-kv">B</span></span>', out)
+        self.assertIn('>tokens<span class="term-def" role="tooltip" id="term-token">C</span>', out)
+        self.assertNotIn("term-cache\"", out)
+
+    def test_a_definition_is_never_glossed_again(self):
+        out = build.gloss("<p>Usa MLX con GGUF.</p>", {"MLX": "Un framework.", "GGUF": "Formato de MLX."})
+        self.assertEqual(out.count('class="term"'), 2)
+        self.assertIn('id="term-gguf">Formato de MLX.</span>', out)
+
+
 class BuildTests(unittest.TestCase):
     def setUp(self):
         self.src = tempfile.mkdtemp()
@@ -254,6 +282,11 @@ class BuildTests(unittest.TestCase):
 
     def test_a_post_without_a_cover_has_no_image(self):
         self.assertNotIn("<img", self.read("letra-pequena", "dos", "index.html"))
+
+    def test_articles_explain_glossary_terms_but_feeds_do_not(self):
+        build.build(self.src, self.site, self.covers, {"es": {"texto": "Una definición."}, "en": {}})
+        self.assertIn('class="term"', self.read("letra-pequena", "uno", "index.html"))
+        self.assertNotIn("term-def", self.read("letra-pequena", "feed.xml"))
 
     def test_a_removed_post_disappears(self):
         os.remove(os.path.join(self.src, "dos.es.md"))

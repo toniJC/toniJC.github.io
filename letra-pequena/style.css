@@ -125,6 +125,15 @@ img { max-width: 100%; height: auto; border-radius: 8px; }
 .chart summary { cursor: pointer; color: var(--brand); width: fit-content; }
 .chart details table { margin-top: 8px; }
 
+.term { position: relative; border-bottom: 1px dotted var(--brand); cursor: help; }
+.term:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 2px; }
+.term-def { display: none; position: absolute; left: 0; top: calc(100% + 8px); z-index: 20; width: max-content; max-width: 300px;
+  padding: 10px 14px; border-radius: 10px; background: var(--navy); color: #fff; font: 400 0.88rem/1.5 'DM Sans', Arial, sans-serif;
+  letter-spacing: 0; text-transform: none; box-shadow: 0 14px 30px -12px rgba(11, 37, 64, 0.55); }
+.term:hover .term-def, .term:focus .term-def { display: block; }
+@media (max-width: 760px) {
+  .term-def { position: fixed; left: 16px; right: 16px; top: auto; bottom: 16px; width: auto; max-width: none; }
+}
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 48px 0 16px; padding-top: 20px; border-top: 1px solid var(--line); }
 .pager a { display: block; text-decoration: none; font: 600 1.05rem/1.35 'Bricolage Grotesque', Arial, sans-serif; }
 .pager a:hover { text-decoration: underline; }
