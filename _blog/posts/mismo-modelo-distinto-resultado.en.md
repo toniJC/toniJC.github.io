@@ -1,7 +1,7 @@
 ---
 title: "Same model, different result: fine-tunes, quantization and adapters"
 description: My benchmark has models that "look the same" and do not perform the same. What really changes between them, with the measured data.
-date: 2027-01-05
+date: 2026-12-20
 stat: 6.1 min
 stat_label: versus 14.1: same result, less than half the time
 cover_alt: Two identical robots; a magnifying glass reveals an out-of-place orange gear inside one of them, whose shadow on the wall is a tangled scribble.
@@ -11,7 +11,7 @@ When I published the results of [my benchmark](/bench/en/), the question I got m
 
 Good question, because the answer explains something almost nobody tells you: **a model is not a name**. It is specific weights, in a specific format, served in a specific way. Change any of the three and the result changes.
 
-First, an important clarification. **The engine does not change in my benchmark**: all 117 runs use [Splash](../motores-de-inferencia-en-mac/), with the same agent and the same machine. What changes between these models is the model itself. That is why the comparison is clean.
+First, an important clarification. **The engine does not change in my benchmark**: all 132 runs use [Splash](../motores-de-inferencia-en-mac/), with the same agent and the same machine. What changes between these models is the model itself. That is why the comparison is clean.
 
 ## Case 1: the fine-tune that keeps the quality and changes the speed
 

@@ -1,7 +1,7 @@
 ---
 title: "Mismo modelo, distinto resultado: fine-tunes, cuantización y adaptadores"
 description: En mi benchmark hay modelos que «parecen el mismo» y no rinden igual. Qué cambia de verdad entre ellos, con los datos medidos.
-date: 2027-01-05
+date: 2026-12-20
 stat: 6,1 min
 stat_label: frente a 14,1: mismo resultado, menos de la mitad de tiempo
 cover_alt: Dos robots idénticos; una lupa revela en uno de ellos un engranaje naranja fuera de sitio, y su sombra en la pared es un garabato enredado.
@@ -11,7 +11,7 @@ Cuando publiqué los resultados de [mi benchmark](/bench/), la pregunta más rep
 
 Buena pregunta, porque la respuesta explica algo que casi nadie cuenta: **un modelo no es un nombre**. Es unos pesos concretos, en un formato concreto, servidos de una forma concreta. Cambia cualquiera de esas tres cosas y cambia el resultado.
 
-Primero, una aclaración importante. **En mi benchmark no cambia el motor**: las 117 ejecuciones corren en [Splash](../motores-de-inferencia-en-mac/), con el mismo agente y la misma máquina. Lo que cambia entre estos modelos es el modelo en sí. Por eso la comparación es limpia.
+Primero, una aclaración importante. **En mi benchmark no cambia el motor**: las 132 ejecuciones corren en [Splash](../motores-de-inferencia-en-mac/), con el mismo agente y la misma máquina. Lo que cambia entre estos modelos es el modelo en sí. Por eso la comparación es limpia.
 
 ## Caso 1: el fine-tune que no cambia la calidad y sí la velocidad
 
